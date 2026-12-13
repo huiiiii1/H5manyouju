@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F7F2E9">
+<meta name="description" content="慢邮局 SLOW POST —— 让每一份心事，都有回音。">
+<link rel="icon" href="data:,">
+<title>慢邮局 SLOW POST</title>
+<link rel="stylesheet" href="logo-assets.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ===================== 图标精灵 ===================== -->
+<svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-envelope" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M3 6.5l9 7 9-7"/></symbol>
+  <symbol id="i-envelope-open" viewBox="0 0 24 24"><path d="M2.5 10.5l9.5-7 9.5 7"/><path d="M4.5 9.5V19a2 2 0 002 2h11a2 2 0 002-2V9.5"/><path d="M2.5 10.5l7 5.5M21.5 10.5l-7 5.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C9.5 4.8 6.5 4.4 3 5v13c3.5-.6 6.5-.2 9 1.5 2.5-1.7 5.5-2.1 9-1.5V5c-3.5-.6-6.5-.2-9 1.5z"/><path d="M12 6.5v13"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></symbol>
+  <symbol id="i-mailbox" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M7 10v4h4v-4"/><path d="M15 14h3"/></symbol>
+  <symbol id="i-stories" viewBox="0 0 24 24"><path d="M4 5.5h7a2.5 2.5 0 012.5 2.5v11A2.5 2.5 0 0011 16.5H4z"/><path d="M20 5.5h-4.5A2.5 2.5 0 0013 8v11a2.5 2.5 0 012.5-2.5H20z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.2-3.5 4-5.2 7.5-5.2s6.3 1.7 7.5 5.2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 17.5h11l-1.2-2.2V10a4.3 4.3 0 00-8.6 0v5.3z"/><path d="M10 20h4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4.5-1 10-10a2.5 2.5 0 00-3.5-3.5l-10 10z"/><path d="M14 7l3 3"/><path d="M4 20l4.5-1"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-9.7A4.3 4.3 0 0112 7.6a4.3 4.3 0 017.5 2.7C19.5 15.4 12 20 12 20z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 9A8 8 0 006 6.5L3.5 9"/><path d="M3.5 4.5V9H8"/><path d="M4.5 15A8 8 0 0018 17.5l2.5-2.5"/><path d="M20.5 19.5V15H16"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 7l5 5-5 5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l4.5-1 10-10a2.5 2.5 0 00-3.5-3.5l-10 10z"/><path d="M3 20h18"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4"/><path d="M8 20v-6h8v6"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 9V6a2 2 0 012-2h3M20 9V6a2 2 0 00-2-2h-3M4 15v3a2 2 0 002 2h3M20 15v3a2 2 0 01-2 2h-3"/><path d="M3.5 12h17"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 18h6"/><path d="M8.5 7h7v6h-7z"/></symbol>
+</svg>
+
+<div class="phone" id="phone">
+
+  <!-- ===== 品牌标识（占位：待替换为官方 Logo 图片） ===== -->
+  <!-- 使用文字标识 + 弧形线条，严格遵循品牌配色与视觉规范 -->
+
+  <main id="app">
+
+  <!-- ============ PAGE 01 欢迎页 ============ -->
+  <section class="page page-welcome active" data-page="welcome">
+    <div class="scroll welcome-scroll">
+      <div class="welcome-top">
+        <div class="brandmark brandmark-lg">
+          <div class="brand-logo-symbol" aria-hidden="true"></div>
+          <div class="brand-cn">慢邮局</div>
+          <div class="brand-en">SLOW POST</div>
+        </div>
+      </div>
+
+      <div class="welcome-center">
+        <h1 class="welcome-slogan">让每一份心事，<br>都有回音。</h1>
+        <p class="welcome-desc">这里可以写下你的心事，也可以听听别人的故事。无论开心还是难过，都值得被认真对待。</p>
+
+        <div class="welcome-art" aria-hidden="true">
+          <svg viewBox="0 0 320 200">
+            <path d="M22 158C92 44 228 44 298 158" fill="none" stroke="var(--clay)" stroke-width="1.1" stroke-dasharray="4 6" stroke-linecap="round" opacity=".5"/>
+            <path d="M40 168c40-22 80 18 120-2s76 14 120-8" fill="none" stroke="var(--sage)" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+            <g transform="translate(154 88)">
+              <path d="M-54-14h108v62a5 5 0 01-5 5h-98a5 5 0 01-5-5z" fill="var(--paper)" stroke="var(--clay)" stroke-width="1.6"/>
+              <path d="M-54-14l54 38 54-38" fill="none" stroke="var(--clay)" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M-30 30h60" stroke="var(--clay-soft)" stroke-width="1.4" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(252 52) rotate(10)">
+              <rect x="-18" y="-12" width="36" height="24" rx="2" fill="var(--paper)" stroke="var(--clay)" stroke-width="1.4"/>
+              <path d="M-18-12L0 1 18-12" fill="none" stroke="var(--clay)" stroke-width="1.2"/>
+            </g>
+            <g transform="translate(258 24)"><path d="M0-11C1.5-3 3-1.5 11 0 3 1.5 1.5 3 0 11-1.5 3-3 1.5-11 0-3-1.5-1.5-3 0-11z" fill="var(--clay)"/></g>
+            <g transform="translate(58 52)" opacity=".7"><path d="M0-7C1-2 2-1 7 0 2 1 1 2 0 7-1 2-2 1-7 0-2-1-1-2 0-7z" fill="var(--sage)"/></g>
+            <circle cx="268" cy="134" r="20" fill="none" stroke="var(--clay-soft)" stroke-width="1.1" stroke-dasharray="3 3" opacity=".75"/>
+            <text x="268" y="138" text-anchor="middle" font-size="8" fill="var(--clay)" opacity=".75" letter-spacing="1">SLOW POST</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="welcome-bottom">
+        <button class="btn btn-primary btn-lg" data-go="home">走进慢邮局</button>
+        <button class="btn btn-text" data-go="about">了解慢邮局</button>
+        <p class="privacy-note" data-action="privacy-note">
+          <svg class="icon icon-sm"><use href="#i-shield"/></svg>
+          匿名使用 · 私密内容默认不公开
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 02 首页 ============ -->
+  <section class="page page-home" data-page="home">
+    <header class="topbar">
+      <div class="brandmark brandmark-sm" data-action="brand-info">
+        <div class="brand-logo-symbol" aria-hidden="true"></div>
+        <div><div class="brand-cn">慢邮局</div><div class="brand-en">SLOW POST</div></div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="scanBtn" data-action="scan" aria-label="扫一扫连接线下装置">
+          <svg class="icon"><use href="#i-scan"/></svg>
+        </button>
+        <button class="icon-btn" id="bellBtn" data-action="notifications" aria-label="消息提醒">
+          <svg class="icon"><use href="#i-bell"/></svg>
+          <span class="dot" id="bellDot"></span>
+        </button>
+        <button class="avatar avatar-sm" data-nav="profile" aria-label="我的">访</button>
+      </div>
+    </header>
+
+    <div class="scroll page-body">
+      <div class="hero">
+        <h1 class="hero-title">今天，想和世界<br>说些什么？</h1>
+        <p class="hero-sub">有些话，值得慢慢说。</p>
+      </div>
+
+      <div class="feature-list">
+        <button class="feature-card feature-primary" data-go="compose-method">
+          <div class="feature-icon"><svg class="icon"><use href="#i-pen"/></svg></div>
+          <div class="feature-text">
+            <h2>放信</h2>
+            <p class="feature-title">写下你的心事</p>
+            <p class="feature-desc">把那些想说却还没说出口的话，寄出去。</p>
+          </div>
+          <span class="feature-cta">开始写信 <svg class="icon icon-xs"><use href="#i-arrow"/></svg></span>
+        </button>
+
+        <button class="feature-card" data-nav="mailbox">
+          <div class="feature-icon"><svg class="icon"><use href="#i-envelope-open"/></svg></div>
+          <div class="feature-text">
+            <h2>收信</h2>
+            <p class="feature-title">看看有没有新回信</p>
+            <p class="feature-desc">也许有人正在认真回应你的故事。</p>
+          </div>
+          <span class="badge-count" id="homeUnread" hidden>2</span>
+          <span class="feature-cta">去信箱 <svg class="icon icon-xs"><use href="#i-arrow"/></svg></span>
+        </button>
+
+        <button class="feature-card" data-nav="stories">
+          <div class="feature-icon"><svg class="icon"><use href="#i-book"/></svg></div>
+          <div class="feature-text">
+            <h2>看别人的信</h2>
+            <p class="feature-title">听听别人的故事</p>
+            <p class="feature-desc">读一读陌生人的生活，也许会有熟悉的共鸣。</p>
+          </div>
+          <span class="feature-cta">去阅读 <svg class="icon icon-xs"><use href="#i-arrow"/></svg></span>
+        </button>
+      </div>
+
+      <div class="section-head">
+        <h3>今日精选</h3>
+        <button class="link-btn" data-nav="stories">更多故事 <svg class="icon icon-xs"><use href="#i-arrow"/></svg></button>
+      </div>
+
+      <button class="pick-card" data-story="S1">
+        <div class="pick-card-top">
+          <span class="tag">家庭关系</span>
+          <span class="pick-no">NO.2048</span>
+        </div>
+        <h4>那些没来得及说出口的话</h4>
+        <p>「有时候，最想分享的不是大事，只是某个平凡的瞬间。」</p>
+        <div class="pick-card-foot">
+          <span>匿名来信 · 2026.12.10</span>
+          <svg class="icon icon-sm"><use href="#i-arrow"/></svg>
+        </div>
+      </button>
+
+      <p class="home-footnote">一封慢慢的信，一次认真的回应。</p>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 03 放信方式选择 ============ -->
+  <section class="page page-sub" data-page="compose-method">
+    <header class="topbar topbar-sub">
+      <button class="icon-btn" data-back aria-label="返回"><svg class="icon"><use href="#i-back"/></svg></button>
+      <span class="topbar-title">放信</span>
+      <span class="topbar-spacer"></span>
+    </header>
+    <div class="scroll page-body">
+      <div class="page-heading">
+        <h1>想用什么方式表达？</h1>
+        <p>写下来，或说出来，都可以。</p>
+      </div>
+
+      <button class="method-card" data-go="compose-text">
+        <div class="method-icon"><svg class="icon"><use href="#i-pen"/></svg></div>
+        <div class="method-body">
+          <h2>写一封信</h2>
+          <p>把你的心事慢慢写下来。</p>
+        </div>
+        <span class="method-cta">开始写信</span>
+      </button>
+
+      <button class="method-card" data-go="compose-voice">
+        <div class="method-icon"><svg class="icon"><use href="#i-mic"/></svg></div>
+        <div class="method-body">
+          <h2>说一段心事</h2>
+          <p>不想打字？也可以直接说出来。</p>
+        </div>
+        <span class="method-cta">开始录音</span>
+      </button>
+
+      <div class="soft-note">
+        <svg class="icon"><use href="#i-shield"/></svg>
+        <p>你的表达默认保持私密，只有你主动选择分享时，才会进入故事分享区。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 04 文字倾诉 ============ -->
+  <section class="page page-sub page-editor" data-page="compose-text">
+    <header class="topbar topbar-sub">
+      <button class="icon-btn" data-back aria-label="返回"><svg class="icon"><use href="#i-back"/></svg></button>
+      <span class="topbar-title">写一封信</span>
+      <button class="text-btn" data-action="save-draft">存草稿</button>
+    </header>
+    <div class="scroll page-body">
+      <div class="page-heading compact">
+        <h1>写下你的心事</h1>
+        <p>不必在意怎么表达，我们会认真阅读。</p>
+      </div>
+
+      <div class="paper">
+        <div class="paper-lines" aria-hidden="true"></div>
+        <textarea id="composeText" maxlength="1000" placeholder="最近有什么事情让你开心、难过，或者一直放在心里？&#10;&#10;可以慢慢写下来，这里不需要隐藏情绪，也不需要刻意组织语言。"></textarea>
+        <div class="paper-foot">
+          <span id="composeCount">0 / 1000</span>
+          <button class="link-btn" data-action="clear-compose">清空</button>
+        </div>
+      </div>
+
+      <div class="field-block">
+        <div class="field-label">希望收到怎样的回信</div>
+        <label class="radio-card" data-replypref="human">
+          <input type="radio" name="replyPref" value="human">
+          <span class="radio-mark"><svg class="icon icon-xs"><use href="#i-check"/></svg></span>
+          <span class="radio-text"><strong>始终等待真人回复</strong><small>只接受陌生用户的真人回信，可能等待更久。</small></span>
+        </label>
+        <label class="radio-card" data-replypref="accept">
+          <input type="radio" name="replyPref" value="accept" checked>
+          <span class="radio-mark"><svg class="icon icon-xs"><use href="#i-check"/></svg></span>
+          <span class="radio-text"><strong>可以接受智能陪伴回复</strong><small>24 小时内更快收到回应，真人回信与 AI 回复会清晰标识。</small></span>
+        </label>
+        <p class="field-note">你可以在寄出前随时更改这个选择。</p>
+      </div>
+
+      <div class="field-block">
+        <div class="field-label">此刻的心情 <span class="field-hint">可多选</span></div>
+        <div class="chips" id="moodChips">
+          <button class="chip" data-mood>开心</button>
+          <button class="chip" data-mood>难过</button>
+          <button class="chip" data-mood>委屈</button>
+          <button class="chip" data-mood>孤独</button>
+          <button class="chip" data-mood>烦恼</button>
+          <button class="chip" data-mood>迷茫</button>
+          <button class="chip" data-mood>其他</button>
+        </div>
+      </div>
+
+      <div class="field-block">
+        <div class="field-label">这封信的分享方式</div>
+        <label class="radio-card" data-share="private">
+          <input type="radio" name="share" value="private" checked>
+          <span class="radio-mark"><svg class="icon icon-xs"><use href="#i-check"/></svg></span>
+          <span class="radio-text"><strong>仅自己与回信者可见</strong><small>内容仅用于本次匿名倾诉和回信服务。</small></span>
+        </label>
+        <label class="radio-card" data-share="public">
+          <input type="radio" name="share" value="public">
+          <span class="radio-mark"><svg class="icon icon-xs"><use href="#i-check"/></svg></span>
+          <span class="radio-text"><strong>匿名分享到故事信箱</strong><small>经过授权、内容审核和隐私脱敏后，其他用户可以阅读。</small></span>
+        </label>
+        <p class="field-note">分享需由你主动选择，我们不会自动公开你的倾诉内容。</p>
+      </div>
+    </div>
+    <div class="actionbar">
+      <button class="btn btn-primary btn-block" data-action="submit-letter">把这封信寄出去</button>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 05 语音倾诉 ============ -->
+  <section class="page page-sub page-editor" data-page="compose-voice">
+    <header class="topbar topbar-sub">
+      <button class="icon-btn" data-back aria-label="返回"><svg class="icon"><use href="#i-back"/></svg></button>
+      <span class="topbar-title">说一段心事</span>
+      <button class="text-btn" data-action="save-voice-draft">存草稿</button>
+    </header>
+    <div class="scroll page-body">
+      <div class="page-heading compact">
+        <h1>说出来，也是一种表达</h1>
+        <p>不用整理语言，想到什么就说什么。</p>
+      </div>
+
+      <div class="voice-stage">
+        <div class="voice-halo"></div>
+        <button class="record-btn" id="recordBtn" data-action="record-toggle" aria-label="开始录音">
+          <svg class="icon"><use href="#i-mic"/></svg>
+        </button>
+        <div class="voice-wave" id="voiceWave" hidden>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <p class="voice-status" id="voiceStatus">点击开始录音</p>
+        <p class="voice-timer" id="voiceTimer" hidden>00:00</p>
+      </div>
+
+      <div class="voice-controls" id="voiceControls" hidden>
+        <button class="small-btn" data-action="voice-play"><svg class="icon icon-sm"><use href="#i-play"/></svg> 试听</button>
+        <button class="small-btn" data-action="voice-restart"><svg class="icon icon-sm"><use href="#i-refresh"/></svg> 重录</button>
+        <button class="small-btn danger" data-action="voice-delete"><svg class="icon icon-sm"><use href="#i-trash"/></svg> 删除</button>
+      </div>
+      <div class="voice-controls" id="voiceRecordingControls" hidden>
+        <button class="small-btn" data-action="voice-pause"><svg class="icon icon-sm"><use href="#i-pause"/></svg> 暂停</button>
+        <button class="small-btn" data-action="voice-stop"><svg class="icon icon-sm"><use href="#i-check"/></svg> 结束录音</button>
+      </div>
+
+      <button class="transcript-toggle" data-action="transcript-toggle" hidden id="transcriptToggle">
+        查看语音转写内容 <svg class="icon icon-xs"><use href="#i-arrow"/></svg>
+      </button>
+      <div class="transcript-box" id="transcriptBox" hidden>
+        <textarea id="transcriptText" maxlength="1000" placeholder="这里是语音转写的内容，你可以修改后再寄出。"></textarea>
+        <p class="field-note">转写内容需你确认后才会随语音一起寄出。</p>
+      </div>
+
+      <div class="soft-note voice-note">
+        <svg class="icon"><use href="#i-shield"/></svg>
+        <p>语音文件上传前会向你申请麦克风权限，内容默认保持私密。</p>
+      </div>
+    </div>
+    <div class="actionbar">
+      <button class="btn btn-primary btn-block" data-action="submit-voice">确认投递</button>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 06 我的信箱 ============ -->
+  <section class="page page-tab" data-page="mailbox">
+    <header class="topbar topbar-tab">
+      <div>
+        <h1 class="topbar-h1">我的信箱</h1>
+        <p class="topbar-p">每一封回信，都是一次温暖的回应。</p>
+      </div>
+      <button class="icon-btn" data-action="notifications" aria-label="消息提醒">
+        <svg class="icon"><use href="#i-bell"/></svg><span class="dot" id="mailDot"></span>
+      </button>
+    </header>
+    <div class="scroll page-body">
+      <div class="segment" id="mailSeg">
+        <button class="seg active" data-mail-filter="all">全部</button>
+        <button class="seg" data-mail-filter="unread">未读 <span class="seg-num" id="segUnread">2</span></button>
+        <button class="seg" data-mail-filter="read">已读</button>
+      </div>
+      <div id="letterList" class="letter-list"></div>
+      <div class="empty-state" id="mailEmpty" hidden>
+        <div class="empty-art"><svg class="icon"><use href="#i-envelope"/></svg></div>
+        <h3>你的信正在等待回应。</h3>
+        <p>请给这份温暖一点时间。</p>
+        <button class="btn btn-outline" data-nav="home">返回首页</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 07 信件详情 ============ -->
+  <section class="page page-sub" data-page="letter-detail">
+    <header class="topbar topbar-sub">
+      <button class="icon-btn" data-back aria-label="返回"><svg class="icon"><use href="#i-back"/></svg></button>
+      <span class="topbar-title">收到一封回信</span>
+      <span class="topbar-spacer"></span>
+    </header>
+    <div class="scroll page-body">
+      <div class="letter-meta">
+        <span class="source-pill" id="letterSource">来自一位陌生朋友</span>
+        <span class="meta-time" id="letterTime">今天 09:24</span>
+      </div>
+      <article class="letter-paper">
+        <div class="letter-paper-head">
+          <h1 id="letterDetailTitle">给三个月前的自己</h1>
+          <span class="postmark" aria-hidden="true">SLOW<br>POST</span>
+        </div>
+        <div class="letter-body" id="letterDetailBody"></div>
+        <div class="letter-sign" id="letterDetailSign">—— 一位陌生朋友</div>
+      </article>
+      <div class="audio-card" id="letterAudioCard" hidden>
+        <button class="audio-play" data-action="audio-toggle"><svg class="icon"><use href="#i-play"/></svg></button>
+        <div class="audio-info"><strong>语音回信</strong><span>00:42 · 来自一位陌生朋友</span></div>
+      </div>
+      <div class="detail-actions">
+        <button class="btn btn-primary btn-block" data-action="view-thread"><svg class="icon icon-sm"><use href="#i-book"/></svg> 查看详细信件内容</button>
+        <button class="btn btn-outline btn-block" data-action="favorite-letter"><svg class="icon icon-sm"><use href="#i-heart"/></svg> 收藏这封信</button>
+        <button class="btn btn-text btn-block" data-nav="mailbox">返回信箱</button>
+      </div>
+      <p class="privacy-footnote">这是你的私密回信，仅你可见，不支持公开分享或持续私聊。</p>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 08 故事信箱 ============ -->
+  <section class="page page-tab" data-page="stories">
+    <header class="topbar topbar-tab">
+      <div>
+        <h1 class="topbar-h1">别人的故事</h1>
+        <p class="topbar-p">陌生的故事，也许藏着熟悉的心情。</p>
+      </div>
+      <span class="topbar-spacer"></span>
+    </header>
+    <div class="scroll page-body">
+      <div class="search-wrap">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <input type="search" id="storySearch" placeholder="搜索你感兴趣的故事">
+      </div>
+      <div class="story-filter-wrap">
+        <div class="hscroll" id="storySeg">
+          <button class="seg active" data-story-filter="全部">全部</button>
+          <button class="seg" data-story-filter="生活琐事">生活琐事</button>
+          <button class="seg" data-story-filter="家庭关系">家庭关系</button>
+          <button class="seg" data-story-filter="人生感悟">人生感悟</button>
+          <button class="seg" data-story-filter="情绪心事">情绪心事</button>
+        </div>
+      </div>
+      <div class="sort-row">
+        <button class="sort-btn" data-action="sort-stories" id="sortBtn">
+          <svg class="icon icon-sm"><use href="#i-refresh"/></svg> 最新发布
+        </button>
+      </div>
+      <div id="storyList" class="story-list"></div>
+      <div class="empty-state" id="storyEmpty" hidden>
+        <div class="empty-art"><svg class="icon"><use href="#i-book"/></svg></div>
+        <h3>暂时没有找到故事。</h3>
+        <p>换个关键词或分类看看吧。</p>
+        <button class="btn btn-outline" data-action="reset-story-filter">查看全部故事</button>
+      </div>
+      <button class="load-more" data-action="load-more" id="loadMore">上滑加载更多故事</button>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 09 故事详情 ============ -->
+  <section class="page page-sub" data-page="story-detail">
+    <header class="topbar topbar-sub">
+      <button class="icon-btn" data-back aria-label="返回"><svg class="icon"><use href="#i-back"/></svg></button>
+      <span class="topbar-title">故事详情</span>
+      <button class="icon-btn" data-action="favorite-story" id="storyFavBtn" aria-label="收藏">
+        <svg class="icon"><use href="#i-heart"/></svg>
+      </button>
+    </header>
+    <div class="scroll page-body">
+      <div class="story-detail-meta" id="storyDetailMeta"></div>
+      <article class="letter-paper story-paper">
+        <h1 id="storyDetailTitle"></h1>
+        <div class="letter-body" id="storyDetailBody"></div>
+        <div class="letter-sign" id="storyDetailSign"></div>
+      </article>
+      <div class="soft-note">
+        <svg class="icon"><use href="#i-info"/></svg>
+        <p>如果你有想说的话，可以写下来，让对方知道有人听见了他的心声。</p>
+      </div>
+    </div>
+    <div class="actionbar actionbar-duo">
+      <button class="btn btn-primary" data-action="go-reply">写一封回信</button>
+      <button class="btn btn-outline" data-action="favorite-story">先收藏，继续阅读</button>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 10 回信编辑 ============ -->
+  <section class="page page-sub page-editor" data-page="reply">
+    <header class="topbar topbar-sub">
+      <button class="icon-btn" data-back aria-label="返回"><svg class="icon"><use href="#i-back"/></svg></button>
+      <span class="topbar-title">写一封回信</span>
+      <button class="text-btn" data-action="save-reply-draft">存草稿</button>
+    </header>
+    <div class="scroll page-body">
+      <div class="page-heading compact">
+        <h1>给这封信，一点回应</h1>
+        <p>有时候，一句话也能带来安慰。</p>
+      </div>
+      <div class="origin-card">
+        <span class="origin-label">正在回应</span>
+        <h3 id="originTitle"></h3>
+        <p id="originPreview"></p>
+      </div>
+      <div class="paper paper-reply">
+        <div class="paper-lines" aria-hidden="true"></div>
+        <textarea id="replyText" maxlength="500" placeholder="读完这封信，你有什么想说的话？"></textarea>
+        <div class="paper-foot"><span id="replyCount">0 / 500</span></div>
+      </div>
+      <div class="field-block">
+        <div class="field-label">可以这样开始 <span class="field-hint">点选填入，也可以自己写</span></div>
+        <div class="prompt-chips" id="replyPrompts">
+          <button class="prompt-chip">我也有过类似的经历。</button>
+          <button class="prompt-chip">希望你知道，你并不是一个人。</button>
+          <button class="prompt-chip">谢谢你愿意分享这段故事。</button>
+        </div>
+      </div>
+    </div>
+    <div class="actionbar actionbar-duo">
+      <button class="btn btn-primary" data-action="submit-reply">寄出这封回信</button>
+      <button class="btn btn-text" data-action="skip-reply">暂不回复</button>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 11 成功反馈 ============ -->
+  <section class="page page-sub page-success" data-page="success">
+    <div class="scroll page-body">
+      <div class="success-art" aria-hidden="true">
+        <svg viewBox="0 0 320 220">
+          <path class="fly-arc" d="M20 175C90 40 230 40 300 150" fill="none" stroke="var(--clay)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 7" opacity=".6"/>
+          <g class="fly-envelope">
+            <rect x="-26" y="-17" width="52" height="34" rx="3" fill="var(--paper)" stroke="var(--clay)" stroke-width="2"/>
+            <path d="M-26 -17L0 3 26-17" fill="none" stroke="var(--clay)" stroke-width="2" stroke-linejoin="round"/>
+          </g>
+          <g opacity=".65">
+            <path d="M52 40c1-5 2-6 7-7-5-1-6-2-7-7-1 5-2 6-7 7 5 1 6 2 7 7z" fill="var(--sage)"/>
+            <path d="M80 66c.7-3.5 1.4-4.2 4.9-4.9-3.5-.7-4.2-1.4-4.9-4.9-.7 3.5-1.4 4.2-4.9 4.9 3.5.7 4.2 1.4 4.9 4.9z" fill="var(--clay-soft)"/>
+          </g>
+          <circle cx="288" cy="168" r="20" fill="none" stroke="var(--clay)" stroke-width="1.2" stroke-dasharray="3 3" opacity=".55"/>
+          <text x="288" y="172" text-anchor="middle" font-size="8" fill="var(--clay)" opacity=".8">SLOW POST</text>
+        </svg>
+      </div>
+      <div class="success-text">
+        <div class="success-check"><svg class="icon"><use href="#i-check"/></svg></div>
+        <h1 id="successTitle">你的心事已经寄出。</h1>
+        <p id="successSub">感谢你愿意表达，也感谢你愿意认真倾听。</p>
+        <div class="success-extra" id="successExtra">
+          <svg class="icon icon-sm"><use href="#i-info"/></svg>
+          <span id="successExtraText">我们将在24小时内为你带来一份回应。回信可能来自陌生用户，或标识明确的智能陪伴回复。</span>
+        </div>
+      </div>
+      <div class="brand-logo brand-logo-mini" role="img" aria-label="慢邮局 SLOW POST"></div>
+      <div class="success-actions">
+        <button class="btn btn-primary btn-block" data-nav="home">返回首页</button>
+        <button class="btn btn-text btn-block" data-nav="stories">继续看看别人的故事</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 12 我的 ============ -->
+  <section class="page page-tab" data-page="profile">
+    <header class="topbar topbar-tab">
+      <h1 class="topbar-h1">我的</h1>
+      <span class="topbar-spacer"></span>
+    </header>
+    <div class="scroll page-body">
+      <div class="profile-head">
+        <div class="avatar avatar-lg">访</div>
+        <div class="profile-id">
+          <h2>一位安静的写信人</h2>
+          <p>用户编号 SP-0842</p>
+        </div>
+        <span class="anon-pill">匿名身份</span>
+      </div>
+      <p class="profile-quote">「不必留下名字，你的心事也会被认真对待。」</p>
+
+      <div class="profile-stats">
+        <button data-go="my-letters"><strong id="statLetters">3</strong><span>我的信件</span></button>
+        <button data-go="my-replies"><strong id="statReplies">5</strong><span>我的回信</span></button>
+        <button data-go="favorites"><strong id="statFavs">1</strong><span>我的收藏</span></button>
+        <button data-go="drafts"><strong id="statDrafts">0</strong><span>我的草稿</span></button>
+      </div>
+
+      <div class="list-group">
+        <button class="list-item" data-go="my-letters"><svg class="icon"><use href="#i-envelope"/></svg><span>我的信件</span><small>查看我寄出的信件</small><svg class="icon icon-sm chev"><use href="#i-arrow"/></svg></button>
+        <button class="list-item" data-go="my-replies"><svg class="icon"><use href="#i-envelope-open"/></svg><span>我的回信</span><small>查看和管理收到的回信</small><svg class="icon icon-sm chev"><use href="#i-arrow"/></svg></button>
+        <button class="list-item" data-go="favorites"><svg class="icon"><use href="#i-heart"/></svg><span>我的收藏</span><small>查看收藏的故事</small><svg class="icon icon-sm chev"><use href="#i-arrow"/></svg></button>
+        <button class="list-item" data-go="drafts"><svg class="icon"><use href="#i-edit"/></svg><span>我的草稿</span><small>继续编辑尚未寄出的内容</small><svg class="icon icon-sm chev"><use href="#i-arrow"/></svg></button>
+      </div>
+      <div class="list-group">
+        <button class="list-item" data-action="privacy-settings"><svg class="icon"><use href="#i-shield"/></svg><span>隐私设置</span><small>匿名机制与数据保护说明</small><svg class="icon icon-sm chev"><use href="#i-arrow"/></svg></button>
+        <button class="list-item" data-action="help"><svg class="icon"><use href="#i-info"/></svg><span>使用帮助</span><small>常见问题和操作说明</small><svg class="icon icon-sm chev"><use href="#i-arrow"/></svg></button>
+      </div>
+      <button class="logout-btn" data-action="logout">退出登录</button>
+      <p class="profile-foot">慢邮局 SLOW POST · 让每一份心事，都有回音。</p>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 13 我的信件 ============ -->
+  <section class="page page-sub" data-page="my-letters">
+    <header class="topbar topbar-sub">
+      <button class="icon-btn" data-back aria-label="返回"><svg class="icon"><use href="#i-back"/></svg></button>
+      <span class="topbar-title">我的信件</span>
+      <span class="topbar-spacer"></span>
+    </header>
+    <div class="scroll page-body">
+      <div class="page-heading compact">
+        <h1>我寄出的信件</h1>
+        <p>每一封信，都藏着当时的心事。</p>
+      </div>
+      <div id="sentLetterList" class="sent-letter-list"></div>
+      <div class="empty-state" id="sentLetterEmpty" hidden>
+        <div class="empty-art"><svg class="icon"><use href="#i-pen"/></svg></div>
+        <h3>你还没有寄出信件。</h3>
+        <p>写下第一封信，让心事有个出口。</p>
+        <button class="btn btn-outline" data-go="compose-method">去放信</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 13b 寄出的信原文 ============ -->
+  <section class="page page-sub" data-page="sent-detail">
+    <header class="topbar topbar-sub">
+      <button class="icon-btn" data-back aria-label="返回"><svg class="icon"><use href="#i-back"/></svg></button>
+      <span class="topbar-title">我的信件</span>
+      <span class="topbar-spacer"></span>
+    </header>
+    <div class="scroll page-body">
+      <div class="letter-meta">
+        <span class="source-pill human">我寄出的信</span>
+        <span class="meta-time" id="sentDetailDate"></span>
+      </div>
+      <article class="letter-paper">
+        <h1 id="sentDetailTitle"></h1>
+        <div class="letter-body" id="sentDetailBody"></div>
+        <div class="letter-sign" id="sentDetailSign"></div>
+      </article>
+      <div class="detail-actions">
+        <button class="btn btn-outline btn-block" data-back>返回我的信件</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 14 我的回信 ============ -->
+  <section class="page page-sub" data-page="my-replies">
+    <header class="topbar topbar-sub">
+      <button class="icon-btn" data-back aria-label="返回"><svg class="icon"><use href="#i-back"/></svg></button>
+      <span class="topbar-title">我的回信</span>
+      <span class="topbar-spacer"></span>
+    </header>
+    <div class="scroll page-body">
+      <div class="page-heading compact">
+        <h1>收到的回信原文</h1>
+        <p>每一封回信，都是一次温暖的回应。</p>
+      </div>
+      <div id="myReplyList" class="letter-list"></div>
+      <div class="empty-state" id="myReplyEmpty" hidden>
+        <div class="empty-art"><svg class="icon"><use href="#i-envelope"/></svg></div>
+        <h3>你的信正在等待回应。</h3>
+        <p>请给这份温暖一点时间。</p>
+        <button class="btn btn-outline" data-nav="home">返回首页</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 15 我的收藏 ============ -->
+  <section class="page page-sub" data-page="favorites">
+    <header class="topbar topbar-sub">
+      <button class="icon-btn" data-back aria-label="返回"><svg class="icon"><use href="#i-back"/></svg></button>
+      <span class="topbar-title">我的收藏</span>
+      <span class="topbar-spacer"></span>
+    </header>
+    <div class="scroll page-body">
+      <div class="page-heading compact">
+        <h1>收藏的信件</h1>
+        <p>想再读一遍的话，都留在这里。</p>
+      </div>
+      <div class="segment" id="favSeg">
+        <button class="seg active" data-fav-filter="story">收藏的故事</button>
+        <button class="seg" data-fav-filter="letter">收藏的回信</button>
+      </div>
+      <div id="favList" class="fav-list"></div>
+      <div class="empty-state" id="favEmpty" hidden>
+        <div class="empty-art"><svg class="icon"><use href="#i-heart"/></svg></div>
+        <h3>这里还没有收藏。</h3>
+        <p>读到喜欢的信，点一下收藏就能留在这里。</p>
+        <button class="btn btn-outline" data-nav="stories">去看看故事</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 16 我的草稿 ============ -->
+  <section class="page page-sub" data-page="drafts">
+    <header class="topbar topbar-sub">
+      <button class="icon-btn" data-back aria-label="返回"><svg class="icon"><use href="#i-back"/></svg></button>
+      <span class="topbar-title">我的草稿</span>
+      <button class="text-btn" data-action="clear-drafts-page">清空</button>
+    </header>
+    <div class="scroll page-body">
+      <div class="page-heading compact">
+        <h1>还没寄出的信</h1>
+        <p>选一封，继续把它写完。</p>
+      </div>
+      <div id="draftList" class="draft-list"></div>
+      <div class="empty-state" id="draftEmpty" hidden>
+        <div class="empty-art"><svg class="icon"><use href="#i-edit"/></svg></div>
+        <h3>草稿箱是空的。</h3>
+        <p>写信时点「存草稿」，就能在这里继续编辑。</p>
+        <button class="btn btn-outline" data-go="compose-method">去写一封信</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 17 详细信件内容 ============ -->
+  <section class="page page-sub" data-page="thread-detail">
+    <header class="topbar topbar-sub">
+      <button class="icon-btn" data-back aria-label="返回"><svg class="icon"><use href="#i-back"/></svg></button>
+      <span class="topbar-title">详细信件内容</span>
+      <button class="icon-btn" data-action="favorite-letter" aria-label="收藏"><svg class="icon"><use href="#i-heart"/></svg></button>
+    </header>
+    <div class="scroll page-body">
+      <div class="thread-part-label">我写下的信</div>
+      <article class="letter-paper thread-paper">
+        <h1 id="threadOriginalTitle"></h1>
+        <div class="letter-body" id="threadOriginalBody"></div>
+        <div class="thread-original-meta" id="threadOriginalMeta"></div>
+      </article>
+      <div class="thread-divider"><span>回信</span></div>
+      <div class="letter-meta">
+        <span class="source-pill" id="threadSource"></span>
+        <span class="meta-time" id="threadTime"></span>
+      </div>
+      <article class="letter-paper thread-reply-paper">
+        <div class="letter-body" id="threadReplyBody"></div>
+        <div class="letter-sign" id="threadReplySign"></div>
+      </article>
+      <p class="privacy-footnote">这是你与回信之间的私密内容，仅你可见。</p>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 18 扫一扫 ============ -->
+  <section class="page page-sub page-scan" data-page="scan">
+    <header class="topbar topbar-sub">
+      <button class="icon-btn" data-back aria-label="返回"><svg class="icon"><use href="#i-back"/></svg></button>
+      <span class="topbar-title">扫一扫</span>
+      <button class="text-btn" data-action="scan-help">使用帮助</button>
+    </header>
+    <div class="scroll page-body scan-body">
+      <div class="scan-heading">
+        <h1>扫描线下装置二维码</h1>
+        <p>扫码登录你的账号，即可在慢邮局线下装置上继续书信体验。</p>
+      </div>
+
+      <div class="scan-frame" id="scanFrame">
+        <div class="scan-viewport">
+          <span class="scan-corner tl"></span><span class="scan-corner tr"></span>
+          <span class="scan-corner bl"></span><span class="scan-corner br"></span>
+          <div class="scan-line"></div>
+          <div class="scan-placeholder" id="scanPlaceholder">
+            <svg class="icon"><use href="#i-device"/></svg>
+            <p>将装置屏幕上的二维码<br>对准取景框</p>
+          </div>
+          <div class="scan-detected" id="scanDetected" hidden>
+            <svg class="icon"><use href="#i-check"/></svg>
+            <p>识别成功</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="scan-tip" id="scanTip">请将手机对准慢邮局线下装置上显示的二维码</p>
+
+      <div class="scan-mock">
+        <button class="btn btn-outline btn-block" data-action="scan-simulate" id="scanSimulateBtn">
+          <svg class="icon icon-sm"><use href="#i-scan"/></svg> 模拟扫描装置二维码
+        </button>
+        <p class="field-note">原型演示：点击下方按钮模拟扫码连接线下装置的过程。</p>
+      </div>
+
+      <div class="soft-note scan-note">
+        <svg class="icon"><use href="#i-shield"/></svg>
+        <p>扫码仅用于登录你的匿名账号并在装置上操作，不会获取你的真实身份信息。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 19 装置已连接 ============ -->
+  <section class="page page-sub page-device" data-page="device-connected">
+    <header class="topbar topbar-sub">
+      <button class="icon-btn" data-back aria-label="返回"><svg class="icon"><use href="#i-back"/></svg></button>
+      <span class="topbar-title">线下装置</span>
+      <span class="topbar-spacer"></span>
+    </header>
+    <div class="scroll page-body">
+      <div class="device-hero">
+        <div class="device-check"><svg class="icon"><use href="#i-check"/></svg></div>
+        <h1>已连接线下装置</h1>
+        <p>欢迎来到慢邮局，继续你的书信体验。</p>
+      </div>
+
+      <div class="device-card">
+        <div class="device-card-head"><svg class="icon"><use href="#i-device"/></svg><span>装置信息</span></div>
+        <div class="device-row"><span>装置编号</span><strong id="deviceNo">SP-BOX-018</strong></div>
+        <div class="device-row"><span>连接状态</span><strong class="device-online">● 已连接</strong></div>
+        <div class="device-row"><span>登录身份</span><strong>匿名 · SP-0842</strong></div>
+        <div class="device-row"><span>连接方式</span><strong>扫描装置二维码</strong></div>
+      </div>
+
+      <div class="device-hint">
+        <h3>现在你可以在装置上操作了</h3>
+        <p>你的匿名账号已同步到线下装置。在装置上写信、录音或投递后，内容会保留在你的账号中，回到这里也能继续查看。</p>
+      </div>
+
+      <div class="device-actions">
+        <button class="btn btn-primary btn-block" data-go="compose-method"><svg class="icon icon-sm"><use href="#i-pen"/></svg> 继续写一封信</button>
+        <button class="btn btn-outline btn-block" data-nav="mailbox">查看我的信箱</button>
+        <button class="btn btn-text btn-block" data-action="device-disconnect">断开装置连接</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 附加：品牌介绍 ============ -->
+  <section class="page page-sub" data-page="about">
+    <header class="topbar topbar-sub">
+      <button class="icon-btn" data-back aria-label="返回"><svg class="icon"><use href="#i-back"/></svg></button>
+      <span class="topbar-title">了解慢邮局</span>
+      <span class="topbar-spacer"></span>
+    </header>
+    <div class="scroll page-body">
+      <div class="about-hero">
+        <div class="brandmark brandmark-md">
+          <div class="brand-logo-symbol" aria-hidden="true"></div>
+          <div class="brand-cn">慢邮局</div><div class="brand-en">SLOW POST</div>
+        </div>
+        <h1>让每一份心事，都有回音。</h1>
+        <p>在快节奏的生活里，每个人都需要一个可以慢慢表达的地方。</p>
+      </div>
+      <div class="about-step"><span>01</span><div><h3>放信</h3><p>写下心事，或用声音表达自己的情绪。文字与语音，都是被认真对待的表达。</p></div></div>
+      <div class="about-step"><span>02</span><div><h3>收信</h3><p>查看别人给你的回信。同辈用户的真诚回应，或标识清晰的智能陪伴回复，24小时内送达。</p></div></div>
+      <div class="about-step"><span>03</span><div><h3>看别人的信</h3><p>阅读经过授权、审核和脱敏的匿名故事，也可以选择写一封回信，让对方知道有人听见。</p></div></div>
+      <div class="soft-note">
+        <svg class="icon"><use href="#i-shield"/></svg>
+        <p>慢邮局是实体书信服务的线上延伸。私密倾诉内容默认不公开，匿名分享必须由你主动授权。</p>
+      </div>
+      <button class="btn btn-primary btn-block about-cta" data-go="home">走进慢邮局</button>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- ============ 固定底部导航 ============ -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tab" data-nav="home"><svg class="icon"><use href="#i-home"/></svg><span>首页</span></button>
+    <button class="tab" data-nav="mailbox"><svg class="icon"><use href="#i-envelope-open"/></svg><span>信箱</span><i class="tab-dot" id="tabDot" hidden></i></button>
+    <button class="tab" data-nav="stories"><svg class="icon"><use href="#i-stories"/></svg><span>故事</span></button>
+    <button class="tab" data-nav="profile"><svg class="icon"><use href="#i-user"/></svg><span>我的</span></button>
+  </nav>
+
+  <!-- ============ 弹窗 / 提示层 ============ -->
+  <div class="overlay" id="overlay" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+  <div class="loading" id="loading" hidden><div class="spinner"></div><span id="loadingText">正在寄出…</span></div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
