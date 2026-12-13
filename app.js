@@ -246,11 +246,18 @@
     doNavigate(name, opts);
   }
 
+  // 浏览器历史与内部页面栈保持同步，支持手机物理返回键 / 边缘侧滑返回
   function doNavigate(name, opts) {
+    opts = opts || {};
     if (opts.tab) state.stack = [name];
     else if (opts.replace) state.stack[state.stack.length - 1] = name;
     else state.stack.push(name);
     renderPage(name);
+    // 写入浏览器历史；_spPage 用于 popstate 恢复
+    try {
+      if (opts.replace) history.replaceState({ _spPage: name }, '');
+      else history.pushState({ _spPage: name }, '');
+    } catch (e) { /* file:// 等环境下仍可降级运行 */ }
   }
 
   function forceBack() {
@@ -268,7 +275,12 @@
       showDraftModal();
       return;
     }
-    forceBack();
+    // 交给浏览器历史后退，保证物理返回键与界面返回按钮行为一致
+    if (history.length > 1 && history.state && history.state._spPage) {
+      history.back();
+    } else {
+      forceBack();
+    }
   }
 
   function applyPendingNav() {
@@ -276,9 +288,35 @@
     state.pendingNav = null;
     closeModal();
     if (!p) return;
-    if (p.name === '__back__') forceBack();
+    if (p.name === '__back__') goBack();
     else doNavigate(p.name, p.opts);
   }
+
+  // 手机物理返回键 / 侧滑返回：从历史恢复上一页，而不是退出页面
+  window.addEventListener('popstate', function (e) {
+    // 弹窗打开时，返回键先关闭弹窗
+    if (!$('#overlay').hidden) {
+      closeModal();
+      try { history.pushState({ _spPage: state.current }, ''); } catch (err) {}
+      return;
+    }
+    const target = (e.state && e.state._spPage) || 'welcome';
+    // 抵消记录（同一页）直接跳过，避免用户需要按两次返回
+    if (target === state.current) {
+      try { history.back(); } catch (err) {}
+      return;
+    }
+    // 编辑器有未寄出内容时，先询问是否保存草稿
+    if (EDITOR_PAGES.indexOf(state.current) !== -1 && isDirty()) {
+      state.pendingNav = { name: target, opts: {} };
+      // 抵消本次后退，等用户选择后再离开
+      try { history.pushState({ _spPage: state.current }, ''); } catch (err) {}
+      showDraftModal();
+      return;
+    }
+    state.stack = [target];
+    renderPage(target);
+  });
 
   function isDirty() {
     if (state.current === 'compose-text') return !!$('#composeText').value.trim();
@@ -1188,4 +1226,6 @@
   setVoiceUI();
   updateBadges();
   renderPage('welcome');
+  // 初始化历史基线：欢迎页作为第一站，保证第一次返回有页面可退
+  try { history.replaceState({ _spPage: 'welcome' }, ''); } catch (e) {}
 })();
