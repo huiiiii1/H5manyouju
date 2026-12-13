@@ -246,18 +246,30 @@
     doNavigate(name, opts);
   }
 
-  // 浏览器历史与内部页面栈保持同步，支持手机物理返回键 / 边缘侧滑返回
+  // ============ 路由：hash 路由 + 历史哨兵，支持手机侧滑/物理返回 ============
+  function isPage(name) {
+    return !!document.querySelector('.page[data-page="' + name + '"]');
+  }
+  function pageHash(name) { return '#/' + name; }
+
   function doNavigate(name, opts) {
     opts = opts || {};
     if (opts.tab) state.stack = [name];
     else if (opts.replace) state.stack[state.stack.length - 1] = name;
     else state.stack.push(name);
     renderPage(name);
-    // 写入浏览器历史；_spPage 用于 popstate 恢复
+    // 写入真实 URL hash：微信/iOS 侧滑返回依赖浏览器历史，hash 变化才可靠
     try {
-      if (opts.replace) history.replaceState({ _spPage: name }, '');
-      else history.pushState({ _spPage: name }, '');
-    } catch (e) { /* file:// 等环境下仍可降级运行 */ }
+      const h = pageHash(name);
+      if (location.hash !== h) {
+        if (opts.replace) history.replaceState({ _spPage: name }, '', h);
+        else history.pushState({ _spPage: name }, '', h);
+      }
+    } catch (e) { /* 极端环境降级 */ }
+  }
+
+  function doHistoryPush(name) {
+    try { history.pushState({ _spPage: name }, '', pageHash(name)); } catch (e) {}
   }
 
   function forceBack() {
@@ -275,12 +287,7 @@
       showDraftModal();
       return;
     }
-    // 交给浏览器历史后退，保证物理返回键与界面返回按钮行为一致
-    if (history.length > 1 && history.state && history.state._spPage) {
-      history.back();
-    } else {
-      forceBack();
-    }
+    try { history.back(); } catch (e) { forceBack(); }
   }
 
   function applyPendingNav() {
@@ -292,31 +299,43 @@
     else doNavigate(p.name, p.opts);
   }
 
-  // 手机物理返回键 / 侧滑返回：从历史恢复上一页，而不是退出页面
-  window.addEventListener('popstate', function (e) {
-    // 弹窗打开时，返回键先关闭弹窗
+  // 返回处理：以 URL hash 为唯一准绳（每个页面都有独立的 hash 历史记录）
+  function handleBack() {
+    // 弹窗打开时，返回键先关闭弹窗，并抵消这次后退
     if (!$('#overlay').hidden) {
       closeModal();
-      try { history.pushState({ _spPage: state.current }, ''); } catch (err) {}
+      doHistoryPush(state.current);
       return;
     }
-    const target = (e.state && e.state._spPage) || 'welcome';
-    // 抵消记录（同一页）直接跳过，避免用户需要按两次返回
-    if (target === state.current) {
-      try { history.back(); } catch (err) {}
+    const m = /^#\/(.+)$/.exec(location.hash || '');
+    const target = m ? decodeURIComponent(m[1]) : '';
+
+    // hash 丢失 / 不是已知页面 / 与当前同页 → 都视为退到底，
+    // 续命：把当前页重新压入历史，避免历史退空导致浏览器卸载页面（微信里表现为退出 H5）
+    if (!target || !isPage(target) || target === state.current) {
+      doHistoryPush(state.current);
       return;
     }
-    // 编辑器有未寄出内容时，先询问是否保存草稿
+    // 编辑器有未寄出内容：先询问是否保存草稿
     if (EDITOR_PAGES.indexOf(state.current) !== -1 && isDirty()) {
       state.pendingNav = { name: target, opts: {} };
-      // 抵消本次后退，等用户选择后再离开
-      try { history.pushState({ _spPage: state.current }, ''); } catch (err) {}
+      doHistoryPush(state.current); // 抵消本次后退
       showDraftModal();
       return;
     }
     state.stack = [target];
     renderPage(target);
-  });
+  }
+
+  // popstate 与 hashchange 会对同一次返回双触发，用 microtask 合并为一次处理
+  let backScheduled = false;
+  function scheduleBack() {
+    if (backScheduled) return;
+    backScheduled = true;
+    setTimeout(function () { backScheduled = false; handleBack(); }, 0);
+  }
+  window.addEventListener('popstate', scheduleBack);
+  window.addEventListener('hashchange', scheduleBack);
 
   function isDirty() {
     if (state.current === 'compose-text') return !!$('#composeText').value.trim();
@@ -1225,7 +1244,11 @@
   renderDraftList();
   setVoiceUI();
   updateBadges();
+  // 初始进入：欢迎页写入历史，并预置一条哨兵，保证第一次侧滑也有页可退
+  state.stack = ['welcome'];
   renderPage('welcome');
-  // 初始化历史基线：欢迎页作为第一站，保证第一次返回有页面可退
-  try { history.replaceState({ _spPage: 'welcome' }, ''); } catch (e) {}
+  try {
+    history.replaceState({ _spPage: 'welcome' }, '', pageHash('welcome'));
+    history.pushState({ _spPage: 'welcome' }, '', pageHash('welcome'));
+  } catch (e) {}
 })();
