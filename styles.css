@@ -591,6 +591,42 @@ svg { display: block; }
 .about-cta { margin-top: 26px; }
 
 /* ==========================================================================
+   无障碍：语音朗读悬浮按钮
+   ========================================================================== */
+.read-fab {
+  position: absolute;
+  right: 18px;
+  bottom: calc(78px + var(--safe-bottom, 0px));
+  z-index: 45;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,.7);
+  background: var(--clay);
+  color: #FFFDF8;
+  box-shadow: 0 6px 18px rgba(152, 89, 62, .34);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .16s ease, background .2s ease;
+}
+.read-fab .icon { width: 24px; height: 24px; stroke-width: 1.9; }
+.read-fab:active { transform: scale(.92); }
+.read-fab.reading {
+  background: var(--sage);
+  animation: readPulse 1.3s ease-in-out infinite;
+}
+.read-fab .read-icon-stop { display: none; }
+.read-fab.reading .read-icon-volume { display: none; }
+.read-fab.reading .read-icon-stop { display: block; }
+@keyframes readPulse {
+  0%, 100% { box-shadow: 0 6px 18px rgba(157, 164, 138, .4), 0 0 0 0 rgba(157, 164, 138, .35); }
+  50% { box-shadow: 0 6px 18px rgba(157, 164, 138, .4), 0 0 0 12px rgba(157, 164, 138, 0); }
+}
+
+/* ==========================================================================
    底部导航
    ========================================================================== */
 .tabbar {
