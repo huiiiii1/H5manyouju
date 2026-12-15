@@ -387,6 +387,12 @@
         <div class="letter-body" id="letterDetailBody"></div>
         <div class="letter-sign" id="letterDetailSign">—— 一位陌生朋友</div>
       </article>
+      <div class="read-bar">
+        <button class="read-play" data-action="read-letter" id="letterReadBtn">
+          <svg class="icon"><use href="#i-volume"/></svg><span class="read-play-label">听这封信</span>
+        </button>
+        <span class="read-status" id="letterReadStatus" aria-live="polite"></span>
+      </div>
       <div class="audio-card" id="letterAudioCard" hidden>
         <button class="audio-play" data-action="audio-toggle"><svg class="icon"><use href="#i-play"/></svg></button>
         <div class="audio-info"><strong>语音回信</strong><span>00:42 · 来自一位陌生朋友</span></div>
@@ -455,6 +461,12 @@
         <div class="letter-body" id="storyDetailBody"></div>
         <div class="letter-sign" id="storyDetailSign"></div>
       </article>
+      <div class="read-bar">
+        <button class="read-play" data-action="read-story" id="storyReadBtn">
+          <svg class="icon"><use href="#i-volume"/></svg><span class="read-play-label">听这个故事</span>
+        </button>
+        <span class="read-status" id="storyReadStatus" aria-live="polite"></span>
+      </div>
       <div class="soft-note">
         <svg class="icon"><use href="#i-info"/></svg>
         <p>如果你有想说的话，可以写下来，让对方知道有人听见了他的心声。</p>
