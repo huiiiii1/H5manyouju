@@ -52,8 +52,36 @@
 
   <main id="app">
 
+  <!-- ============ PAGE 00 模式选择（启动页） ============ -->
+  <section class="page page-modesel active" data-page="mode-select">
+    <div class="scroll modesel-scroll">
+      <div class="modesel-brand">
+        <div class="brand-logo-symbol" aria-hidden="true"></div>
+        <div class="brand-cn">慢邮局</div>
+        <div class="brand-en">SLOW POST</div>
+      </div>
+      <h1 class="modesel-title">选择使用方式</h1>
+      <p class="modesel-desc">为了让每个人都能轻松使用，<br>请先选择适合你的版本</p>
+
+      <div class="modesel-cards">
+        <button class="modesel-card modesel-youth" data-mode="youth" data-speak="青年版">
+          <span class="modesel-ic"><svg class="icon"><use href="#i-user"/></svg></span>
+          <span class="modesel-info"><strong>青年版</strong><small>简洁流畅，直接浏览所有功能</small></span>
+          <svg class="icon icon-sm chev"><use href="#i-arrow"/></svg>
+        </button>
+        <button class="modesel-card modesel-elder" data-mode="elder" data-speak="老年版">
+          <span class="modesel-ic"><svg class="icon"><use href="#i-volume"/></svg></span>
+          <span class="modesel-info"><strong>老年版</strong><small>语音引导，点一下先朗读，再点一下进入</small></span>
+          <svg class="icon icon-sm chev"><use href="#i-arrow"/></svg>
+        </button>
+      </div>
+
+      <p class="modesel-foot">可随时在「我的」中切换版本</p>
+    </div>
+  </section>
+
   <!-- ============ PAGE 01 欢迎页 ============ -->
-  <section class="page page-welcome active" data-page="welcome">
+  <section class="page page-welcome" data-page="welcome">
     <div class="scroll welcome-scroll">
       <div class="welcome-top">
         <div class="brandmark brandmark-lg">
@@ -564,6 +592,7 @@
           <p>用户编号 SP-0842</p>
         </div>
         <span class="anon-pill">匿名身份</span>
+        <span class="mode-pill" id="modePill">青年版</span>
       </div>
       <p class="profile-quote">「不必留下名字，你的心事也会被认真对待。」</p>
 
@@ -583,6 +612,7 @@
       <div class="list-group">
         <button class="list-item" data-action="privacy-settings"><svg class="icon"><use href="#i-shield"/></svg><span>隐私设置</span><small>匿名机制与数据保护说明</small><svg class="icon icon-sm chev"><use href="#i-arrow"/></svg></button>
         <button class="list-item" data-action="help"><svg class="icon"><use href="#i-info"/></svg><span>使用帮助</span><small>常见问题和操作说明</small><svg class="icon icon-sm chev"><use href="#i-arrow"/></svg></button>
+        <button class="list-item" data-action="switch-mode"><svg class="icon"><use href="#i-refresh"/></svg><span>切换使用版本</span><small id="modeSwitchHint">当前：青年版 · 点此切换</small><svg class="icon icon-sm chev"><use href="#i-arrow"/></svg></button>
       </div>
       <button class="logout-btn" data-action="logout">退出登录</button>
       <p class="profile-foot">慢邮局 SLOW POST · 让每一份心事，都有回音。</p>
@@ -859,6 +889,7 @@
     <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
   </div>
   <div class="toast" id="toast" hidden></div>
+  <div class="elder-tip" id="elderTip" aria-live="polite"></div>
   <div class="loading" id="loading" hidden><div class="spinner"></div><span id="loadingText">正在寄出…</span></div>
 
 </div>
