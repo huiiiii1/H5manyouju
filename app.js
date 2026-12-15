@@ -302,7 +302,9 @@
     armedToken++;
     clearTimeout(armedTimer);
   }
-  const ELDER_GATE_SEL = 'button, [data-go], [data-nav], [data-action], [data-back], [data-modal-act], [data-story], [data-letter], [data-sentletter], [data-draft], [data-mood], [data-mail-filter], [data-story-filter], [data-fav-filter], .tab, .seg, .radio-card, .chip, .prompt-chip';
+  // 只对“主要交互按钮”启用先读后点：进入下一页/打开详情/核心操作。
+  // 返回、图标小按钮、筛选、单选、选项 chip 等次要控件点一次即生效，不再播报。
+  const ELDER_GATE_SEL = '[data-go], [data-nav], [data-story], [data-letter], [data-sentletter], [data-draft], .feature-card, .pick-card, .link-btn, .about-cta, .btn-primary, .btn-lg';
   function elderGate(e) {
     if (state.mode !== 'elder') return false;
     if (!$('#overlay').hidden) return false; // 弹窗内交给常规流程，避免卡住引导
@@ -327,7 +329,10 @@
     el.classList.add('elder-hint-active');
     // 给老年用户充足的反应时间：播报本身要好几秒，读完再点需要更长窗口。
     const ARM_MS = 12000;
-    showElderTip('「' + label + '」— 请再点一次进入', ARM_MS);
+    // 顶部提示只短暂显示（播报期间可见），播完自动淡出，不长期遮挡上方按键；
+    // 按钮自身的高亮会一直保留到二次点击窗口结束，指引不丢失。
+    const TIP_MS = 4200;
+    showElderTip('「' + label + '」— 请再点一次进入', TIP_MS);
     ttsPlay([{ text: label + '，请再点一次进入' }], {});
     armedTimer = setTimeout(function () { if (token === armedToken) disarmElder(); }, ARM_MS);
     e.preventDefault();
