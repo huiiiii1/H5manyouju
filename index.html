@@ -748,6 +748,12 @@
         <div class="letter-body" id="threadOriginalBody"></div>
         <div class="thread-original-meta" id="threadOriginalMeta"></div>
       </article>
+      <div class="read-bar thread-read-bar">
+        <button class="read-play" data-action="read-thread-original" id="threadOriginalReadBtn">
+          <svg class="icon"><use href="#i-volume"/></svg><span class="read-play-label">朗读我写下的信</span>
+        </button>
+        <span class="read-status" id="threadOriginalReadStatus" aria-live="polite"></span>
+      </div>
       <div class="thread-divider"><span>回信</span></div>
       <div class="letter-meta">
         <span class="source-pill" id="threadSource"></span>
@@ -757,11 +763,11 @@
         <div class="letter-body" id="threadReplyBody"></div>
         <div class="letter-sign" id="threadReplySign"></div>
       </article>
-      <div class="read-bar">
-        <button class="read-play" data-action="read-thread" id="threadReadBtn">
-          <svg class="icon"><use href="#i-volume"/></svg><span class="read-play-label">听详细内容</span>
+      <div class="read-bar thread-read-bar">
+        <button class="read-play" data-action="read-thread-reply" id="threadReplyReadBtn">
+          <svg class="icon"><use href="#i-volume"/></svg><span class="read-play-label">朗读回信</span>
         </button>
-        <span class="read-status" id="threadReadStatus" aria-live="polite"></span>
+        <span class="read-status" id="threadReplyReadStatus" aria-live="polite"></span>
       </div>
       <p class="privacy-footnote">这是你与回信之间的私密内容，仅你可见。</p>
     </div>
