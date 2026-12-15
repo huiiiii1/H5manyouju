@@ -228,7 +228,7 @@
   /* ---------------- 渲染 ---------------- */
   function renderPage(name) {
     // 切换页面时停止朗读，避免朗读上一页内容
-    if (typeof isReading !== 'undefined' && isReading && typeof stopReading === 'function') stopReading(true);
+    if (typeof ttsStop === 'function') ttsStop(true);
     state.current = name;
     $$('.page').forEach((p) => p.classList.toggle('active', p.dataset.page === name));
     $('#phone').classList.toggle('hide-tabbar', TAB_PAGES.indexOf(name) === -1);
@@ -1137,6 +1137,26 @@
           break;
         }
         case 'audio-toggle': toast('正在播放语音回信…（演示）'); break;
+        case 'read-letter': {
+          const segs = [];
+          const t = $('#letterDetailTitle').textContent.trim();
+          if (t) segs.push({ text: t, el: null });
+          $$('#letterDetailBody p').forEach((el) => segs.push({ text: el.textContent.trim(), el: el }));
+          const sign = $('#letterDetailSign').textContent.trim();
+          if (sign) segs.push({ text: sign, el: null });
+          ttsToggle(segs, { btn: actEl, status: $('#letterReadStatus'), highlight: true, label: '听这封信' });
+          break;
+        }
+        case 'read-story': {
+          const segs = [];
+          const t = $('#storyDetailTitle').textContent.trim();
+          if (t) segs.push({ text: t, el: null });
+          $$('#storyDetailBody p').forEach((el) => segs.push({ text: el.textContent.trim(), el: el }));
+          const sign = $('#storyDetailSign').textContent.trim();
+          if (sign) segs.push({ text: sign, el: null });
+          ttsToggle(segs, { btn: actEl, status: $('#storyReadStatus'), highlight: true, label: '听这个故事' });
+          break;
+        }
         case 'view-thread': openThread(); break;
         case 'favorite-letter':
           if (!state.currentLetterId) break;
@@ -1235,14 +1255,30 @@
   window.addEventListener('offline', () => toast('网络连接已断开，请检查网络'));
   window.addEventListener('online', () => toast('网络已恢复'));
 
-  /* ---------------- 无障碍：语音朗读（Web Speech API） ----------------
-     考虑到有用户不识字，点击悬浮按钮即可把当前页文字读出来。
-     完全依赖浏览器原生语音合成，无需联网、无需密钥。 */
-  let readQueue = [];
-  let readIdx = 0;
-  let isReading = false;
-  let readToken = 0; // 用于作废旧的朗读回调，避免切页后继续读
+  /* ---------------- 无障碍：语音朗读（双引擎：原生 / 在线） ----------------
+     有些手机浏览器（尤其部分安卓内置浏览器）没有 Web Speech API，
+     这时自动改用在线语音合成播放音频，保证都能"听得到"。
+     朗读时逐段高亮正文，并在页面内显示播放进度。 */
+  let ttsToken = 0;        // 作废旧回调，防止切页后继续朗读
+  let ttsPlaying = false;
+  let ttsEngine = 'native';
+  let ttsCtx = null;       // {segments, idx, opts, ...}
+  let ttsNativeUtter = null;
+  let ttsAudio = null;
 
+  function hasNativeTTS() {
+    return ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance !== 'undefined');
+  }
+
+  function pickVoice() {
+    try {
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find((v) => /zh[-_]?CN/i.test(v.lang))
+        || voices.find((v) => /^zh/i.test(v.lang)) || null;
+    } catch (e) { return null; }
+  }
+
+  // 从整页收集可朗读文字（供右下角悬浮按钮使用）
   function collectReadText() {
     const page = $('.page.active');
     if (!page) return [];
@@ -1254,88 +1290,211 @@
       if (el.closest('.avatar,[data-no-read]')) return;
       const cs = window.getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden') return;
-      // 含更细朗读项的元素跳过，避免父与子重复朗读
       if (el.querySelector(sel)) return;
       let t = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
       t = t.replace(/[\u200b-\u200d\ufeff]/g, '');
       if (!t || seen.has(t)) return;
       seen.add(t);
-      out.push(t);
+      out.push({ text: t, el: null });
     });
     return out;
   }
 
-  function pickVoice() {
-    try {
-      const voices = window.speechSynthesis.getVoices() || [];
-      return voices.find((v) => /zh[-_]?CN/i.test(v.lang))
-        || voices.find((v) => /^zh/i.test(v.lang))
-        || null;
-    } catch (e) { return null; }
+  function ttsClearUI(ctx, statusText) {
+    if (!ctx) return;
+    const o = ctx.opts || {};
+    if (ctx.btn) {
+      ctx.btn.classList.remove('playing');
+      const l = ctx.btn.querySelector('.read-play-label');
+      if (l) l.textContent = o.label || '朗读';
+      const ic = ctx.btn.querySelector('use');
+      if (ic) ic.setAttribute('href', '#i-volume');
+    }
+    if (ctx.fab) {
+      ctx.fab.classList.remove('reading');
+      ctx.fab.setAttribute('aria-label', '朗读当前页面文字');
+      ctx.fab.title = '朗读当前页面文字';
+    }
+    if (ctx.highlight) $$('.letter-body p.reading').forEach((el) => el.classList.remove('reading'));
+    if (ctx.status) {
+      ctx.status.textContent = statusText || '';
+      ctx.status.classList.remove('on');
+    }
   }
 
-  function updateReadBtn(active) {
-    const btn = $('#readFab');
-    if (!btn) return;
-    btn.classList.toggle('reading', active);
-    btn.setAttribute('aria-label', active ? '停止朗读' : '朗读当前页面文字');
-    btn.title = active ? '停止朗读' : '朗读当前页面文字';
+  function ttsStop(silent) {
+    ttsToken++;
+    ttsPlaying = false;
+    ttsNativeUtter = null;
+    if (ttsAudio) { try { ttsAudio.pause(); } catch (e) {} }
+    if (hasNativeTTS()) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    const ctx = ttsCtx;
+    ttsCtx = null;
+    ttsClearUI(ctx, silent ? '' : '已停止朗读');
   }
 
-  function stopReading(silent) {
-    readToken++;
-    isReading = false;
-    readQueue = [];
-    readIdx = 0;
-    updateReadBtn(false);
+  function ttsShowStep(ctx) {
+    if (ctx.status) ctx.status.textContent = '正在朗读 ' + (ctx.idx + 1) + ' / ' + ctx.segments.length + ' 段…';
+    if (ctx.highlight) {
+      $$('.letter-body p.reading').forEach((el) => el.classList.remove('reading'));
+      const seg = ctx.segments[ctx.idx];
+      if (seg && seg.el) seg.el.classList.add('reading');
+    }
+  }
+
+  function ttsFinish(token) {
+    const ctx = ttsCtx;
+    if (!ctx || token !== ttsToken) return;
+    ttsPlaying = false;
+    ttsCtx = null;
+    ttsClearUI(ctx, '朗读完成');
+  }
+
+  // 原生语音失败/超时 → 切换到在线引擎，从当前段继续
+  function ttsFallbackOnline(token) {
+    const ctx = ttsCtx;
+    if (!ctx || token !== ttsToken || !ttsPlaying) return;
     try { window.speechSynthesis.cancel(); } catch (e) {}
-    if (!silent) toast('已停止朗读');
+    ttsEngine = 'online';
+    ttsOnlinePlay(token);
   }
 
-  function speakNext() {
-    if (!isReading) return;
-    if (readIdx >= readQueue.length) { stopReading(true); return; }
-    const token = readToken;
-    const text = readQueue[readIdx++];
-    if (!text) { setTimeout(speakNext, 0); return; }
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'zh-CN';
-    u.rate = 0.92;
-    u.pitch = 1;
-    u.volume = 1;
+  function ttsNativeSpeak(token) {
+    const ctx = ttsCtx;
+    if (!ctx || token !== ttsToken || !ttsPlaying) return;
+    if (ctx.idx >= ctx.segments.length) { ttsFinish(token); return; }
+    ttsShowStep(ctx);
+    const text = ctx.segments[ctx.idx].text;
+    let u;
+    try { u = new SpeechSynthesisUtterance(text); }
+    catch (e) { ttsFallbackOnline(token); return; }
+    u.lang = 'zh-CN'; u.rate = 0.92; u.pitch = 1; u.volume = 1;
     const v = pickVoice();
     if (v) u.voice = v;
-    u.onend = () => { if (token === readToken && isReading) setTimeout(speakNext, 120); };
-    u.onerror = () => { if (token === readToken && isReading) setTimeout(speakNext, 200); };
+    ttsNativeUtter = u;
+    let advanced = false;
+    const advance = () => {
+      if (advanced) return; advanced = true;
+      if (token !== ttsToken || !ttsPlaying) return;
+      ctx.idx++;
+      setTimeout(() => ttsNativeSpeak(token), 120);
+    };
+    u.onend = advance;
+    u.onerror = () => { if (!advanced && token === ttsToken && ttsPlaying) { advanced = true; ttsFallbackOnline(token); } };
     try { window.speechSynthesis.speak(u); }
-    catch (e) { stopReading(true); }
+    catch (e) { if (!advanced) { advanced = true; ttsFallbackOnline(token); } }
+    // 兜底：有的 WebView 调用 speak 后既不 onend 也不 onerror（静默失败），超时改走在线
+    setTimeout(() => {
+      if (token === ttsToken && ttsPlaying && !advanced && ttsEngine === 'native') {
+        advanced = true; ttsFallbackOnline(token);
+      }
+    }, Math.max(5000, text.length * 500));
   }
 
-  function startReading() {
-    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
-      toast('当前浏览器不支持语音朗读，请换用微信或系统浏览器');
+  // 复用同一个 audio 元素：iOS/微信只允许在用户手势里首次解锁播放，
+  // 之后对同一元素换 src 才能继续播；每段都 new Audio() 会被拦截。
+  function ttsGetAudio(token) {
+    if (ttsAudio) return ttsAudio;
+    const audio = new Audio();
+    audio.preload = 'auto';
+    audio.onended = () => {
+      const ctx = ttsCtx;
+      if (!ctx || token !== ttsToken || !ttsPlaying) return;
+      if (ctx.onAudioDone) ctx.onAudioDone();
+    };
+    audio.onerror = () => {
+      const ctx = ttsCtx;
+      if (!ctx || token !== ttsToken || !ttsPlaying) return;
+      if (ctx.onAudioError) ctx.onAudioError();
+    };
+    ttsAudio = audio;
+    return audio;
+  }
+
+  function ttsOnlinePlay(token) {
+    const ctx = ttsCtx;
+    if (!ctx || token !== ttsToken || !ttsPlaying) return;
+    if (ctx.idx >= ctx.segments.length) { ttsFinish(token); return; }
+    ttsShowStep(ctx);
+    const raw = (ctx.segments[ctx.idx].text || '').replace(/\s+/g, ' ').trim();
+    const text = raw.length > 150 ? raw.slice(0, 150) : raw; // 单次请求控制长度
+    const url = 'https://fanyi.baidu.com/gettts?lan=zh&spd=2&source=web&text=' + encodeURIComponent(text) + '&t=' + Date.now();
+    let advanced = false;
+    const next = () => {
+      if (advanced) return; advanced = true;
+      if (token !== ttsToken || !ttsPlaying) return;
+      ctx.idx++;
+      setTimeout(() => ttsOnlinePlay(token), 120);
+    };
+    ctx.onAudioDone = next;
+    ctx.onAudioError = () => {
+      if (advanced || token !== ttsToken || !ttsPlaying) return;
+      advanced = true;
+      if (ctx.status) ctx.status.textContent = '这句没读出来，继续下一句…';
+      setTimeout(next, 400);
+    };
+    const audio = ttsGetAudio(token);
+    try {
+      audio.src = url;
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {
+        if (!advanced && token === ttsToken && ttsPlaying) {
+          advanced = true;
+          if (ctx.status) ctx.status.textContent = '轻点文字可重试朗读';
+        }
+      });
+    } catch (e) { if (!advanced) { advanced = true; setTimeout(next, 300); } }
+    // 兜底：网络慢或接口无响应时不卡住
+    setTimeout(() => { if (token === ttsToken && ttsPlaying && !advanced) { advanced = true; next(); } }, 15000);
+  }
+
+  function ttsPlay(segments, opts) {
+    opts = opts || {};
+    ttsStop(true);
+    segments = (segments || []).filter((s) => s && (s.text || '').trim());
+    if (!segments.length) {
+      if (opts.status) opts.status.textContent = '没有可朗读的内容';
       return;
     }
-    const lines = collectReadText();
-    if (!lines.length) { toast('本页暂时没有可朗读的文字'); return; }
-    readQueue = lines;
-    readIdx = 0;
-    isReading = true;
-    updateReadBtn(true);
-    toast('开始朗读，再点一下可停止');
-    // 必须在用户点击手势内同步触发首次 speak（iOS 限制）
-    speakNext();
+    const token = ++ttsToken;
+    ttsCtx = {
+      segments: segments, idx: 0, opts: opts,
+      btn: opts.btn || null, fab: opts.fab || null,
+      status: opts.status || null, highlight: !!opts.highlight
+    };
+    ttsPlaying = true;
+    if (ttsCtx.btn) {
+      ttsCtx.btn.classList.add('playing');
+      const l = ttsCtx.btn.querySelector('.read-play-label');
+      if (l) l.textContent = '停止朗读';
+      const ic = ttsCtx.btn.querySelector('use');
+      if (ic) ic.setAttribute('href', '#i-stop');
+    }
+    if (ttsCtx.fab) {
+      ttsCtx.fab.classList.add('reading');
+      ttsCtx.fab.setAttribute('aria-label', '停止朗读');
+      ttsCtx.fab.title = '停止朗读';
+    }
+    if (ttsCtx.status) ttsCtx.status.classList.add('on');
+    ttsEngine = hasNativeTTS() ? 'native' : 'online';
+    if (ttsEngine === 'native') ttsNativeSpeak(token);
+    else ttsOnlinePlay(token);
   }
 
+  function ttsToggle(segments, opts) {
+    if (ttsPlaying) ttsStop();
+    else ttsPlay(segments, opts);
+  }
+
+  // 右下角悬浮按钮：朗读当前整页
   function toggleRead() {
-    if (isReading) stopReading();
-    else startReading();
+    ttsToggle(collectReadText(), { fab: $('#readFab') });
   }
 
   const readFab = $('#readFab');
   if (readFab) readFab.addEventListener('click', toggleRead);
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && isReading) stopReading(true);
+    if (document.hidden && ttsPlaying) ttsStop(true);
   });
 
   /* ---------------- 初始化 ---------------- */
