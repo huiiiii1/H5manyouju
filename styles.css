@@ -826,6 +826,78 @@ svg { display: block; }
   .welcome-slogan { margin-top: 16px; font-size: 27px; }
 }
 
+/* ==========================================================================
+   版本选择（启动页）/ 青年版 · 老年版
+   ========================================================================== */
+.page-modesel .scroll {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(var(--safe-top) + 32px) 28px calc(var(--safe-bottom) + 32px);
+  text-align: center;
+}
+.modesel-brand { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 30px; }
+.modesel-brand .brand-logo-symbol { width: 62px; height: 62px; margin-bottom: 6px; }
+.modesel-brand .brand-cn { font-family: var(--serif); font-size: 26px; letter-spacing: 3px; color: var(--clay-deep); }
+.modesel-brand .brand-en { font-size: 11px; letter-spacing: 4px; color: var(--clay-soft); }
+.modesel-title { font-family: var(--serif); font-size: 23px; color: var(--ink); margin: 0 0 10px; letter-spacing: 1px; }
+.modesel-desc { font-size: 14px; color: var(--muted); line-height: 1.8; margin: 0 0 30px; }
+.modesel-cards { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 330px; }
+.modesel-card {
+  display: flex; align-items: center; gap: 14px; text-align: left;
+  padding: 18px; border-radius: 18px; background: var(--paper);
+  border: 1.5px solid var(--line); box-shadow: var(--shadow-sm);
+  transition: transform .15s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.modesel-card:active { transform: scale(.98); }
+.modesel-youth { border-color: rgba(157,164,138,.4); }
+.modesel-elder { border-color: rgba(152,89,62,.4); background: linear-gradient(180deg, #FFFCF7, #FBF1E6); }
+.modesel-ic {
+  width: 50px; height: 50px; border-radius: 14px; flex: none;
+  display: grid; place-items: center; color: #FFFDF8;
+}
+.modesel-youth .modesel-ic { background: var(--sage); }
+.modesel-elder .modesel-ic { background: var(--clay); }
+.modesel-ic .icon { width: 26px; height: 26px; stroke-width: 1.8; }
+.modesel-info { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.modesel-info strong { font-family: var(--serif); font-size: 19px; color: var(--ink); }
+.modesel-info small { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.modesel-card .chev { color: var(--clay-soft); width: 18px; height: 18px; flex: none; }
+.modesel-foot { margin-top: 26px; font-size: 12px; color: var(--muted); }
+
+/* 当前版本标签（我的页） */
+.mode-pill {
+  display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+  font-size: 11px; color: var(--clay-dark); background: rgba(152,89,62,.1);
+  border: 1px solid rgba(152,89,62,.2); white-space: nowrap;
+}
+
+/* ==========================================================================
+   两种模式：青年版隐藏朗读相关控件；老年版显示并放大
+   ========================================================================== */
+/* 全局朗读悬浮球：两版都隐藏（不再整页朗读，避免读出品牌名等无关内容） */
+#readFab { display: none !important; }
+/* 详情页朗读条：青年版彻底隐藏；老年版显示 */
+body.mode-youth .read-bar { display: none !important; }
+
+/* 老年版：按钮"第一次点先朗读、再点一次进入"的确认态 */
+.elder-hint-active {
+  outline: 3px solid var(--clay) !important;
+  outline-offset: 2px;
+  animation: elderHintPulse 1s ease-in-out infinite;
+}
+@keyframes elderHintPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(152,89,62,.45); }
+  50% { box-shadow: 0 0 0 10px rgba(152,89,62,0); }
+}
+/* 老年版顶部语音提示条 */
+.elder-tip {
+  position: absolute; left: 10px; right: 10px; top: calc(var(--safe-top) + 10px); z-index: 60;
+  padding: 10px 14px; text-align: center; border-radius: 12px;
+  background: rgba(107,59,41,.96); color: #FFF8EE; font-size: 13px; font-weight: 600;
+  transform: translateY(-160%); transition: transform .25s ease, opacity .25s ease;
+  pointer-events: none; box-shadow: var(--shadow-md); opacity: 0;
+}
+.elder-tip.show { transform: translateY(0); opacity: 1; }
+
 /* 减少动态效果偏好 */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
