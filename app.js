@@ -189,6 +189,7 @@
   const state = {
     current: 'welcome',
     stack: ['welcome'],
+    mode: '', // 'youth' 青年版 | 'elder' 老年版 | 'select' 选择中
     onboarded: false,
     letters: letters.map((l) => Object.assign({}, l)).map((l) => Object.assign(l, { originalId: ({ L1: 'SE1', L2: 'SE2', L5: 'SE3', L3: 'SE1', L4: 'SE1', L6: 'SE2' })[l.id] || null })),
     stories: stories.slice(),
@@ -224,6 +225,115 @@
 
   const TAB_PAGES = ['home', 'mailbox', 'stories', 'profile'];
   const EDITOR_PAGES = ['compose-text', 'compose-voice', 'reply'];
+
+  /* ================= 版本系统：青年版 / 老年版 ================= */
+  const MODE_KEY = 'slowpost-mode';
+  function readStoredMode() {
+    try { return localStorage.getItem(MODE_KEY) || ''; } catch (e) { return ''; }
+  }
+  function writeStoredMode(mode) {
+    try { localStorage.setItem(MODE_KEY, mode); } catch (e) {}
+  }
+  function clearStoredMode() {
+    try { localStorage.removeItem(MODE_KEY); } catch (e) {}
+  }
+  function normalizeMode(m) { return (m === 'youth' || m === 'elder') ? m : ''; }
+
+  // 应用版本：切换 body 样式类、更新“我的”页标签
+  function applyMode(mode) {
+    state.mode = normalizeMode(mode);
+    document.body.classList.toggle('mode-elder', state.mode === 'elder');
+    document.body.classList.toggle('mode-youth', state.mode === 'youth');
+    document.body.classList.toggle('mode-select', !state.mode);
+    const pill = $('#modePill');
+    if (pill) pill.textContent = state.mode === 'elder' ? '老年版' : '青年版';
+    const hint = $('#modeSwitchHint');
+    if (hint) hint.textContent = '当前：' + (state.mode === 'elder' ? '老年版' : '青年版') + ' · 点此切换';
+  }
+
+  // 选择版本：写入存储并进入欢迎页
+  function chooseMode(mode) {
+    const m = normalizeMode(mode);
+    if (!m) return;
+    writeStoredMode(m);
+    applyMode(m);
+    ttsStop(true);
+    disarmElder();
+    state.stack = ['welcome'];
+    doNavigate('welcome', { tab: true });
+    if (m === 'elder') {
+      setTimeout(function () {
+        ttsPlay([{ text: '已进入老年版。轻点任意按钮，会先读出名字，再点一次即可进入。' }], {});
+      }, 350);
+    }
+  }
+
+  // 顶部语音提示条
+  let elderTipTimer = null;
+  function showElderTip(text, ms) {
+    const tip = $('#elderTip');
+    if (!tip) return;
+    tip.textContent = text;
+    tip.classList.add('show');
+    clearTimeout(elderTipTimer);
+    elderTipTimer = setTimeout(function () { tip.classList.remove('show'); }, ms || 2600);
+  }
+
+  // 取按钮的“可读名称”：优先 data-speak > aria-label > 标题/文字，去掉品牌名
+  function speakLabelOf(el) {
+    if (!el) return '';
+    if (el.dataset.speak) return el.dataset.speak.trim();
+    const al = (el.getAttribute('aria-label') || '').trim();
+    if (al) return al;
+    const h = el.querySelector('h1,h2,h3,h4,.feature-title,.topbar-title,.topbar-h1,.read-play-label,.list-item > span');
+    let t = h ? (h.textContent || '') : (el.innerText || el.textContent || '');
+    t = (t || '').replace(/慢邮局|SLOW\s*POST/gi, '').replace(/\s+/g, ' ').trim();
+    if (t.length > 16) t = t.slice(0, 16);
+    return t;
+  }
+
+  // 老年机交互：第一次点 → 朗读名称 + 高亮；短时间再次点同一个 → 放行真正执行
+  let armedEl = null;
+  let armedTimer = null;
+  let armedToken = 0;
+  function disarmElder() {
+    if (armedEl) armedEl.classList.remove('elder-hint-active');
+    armedEl = null;
+    armedToken++;
+    clearTimeout(armedTimer);
+  }
+  const ELDER_GATE_SEL = 'button, [data-go], [data-nav], [data-action], [data-back], [data-modal-act], [data-story], [data-letter], [data-sentletter], [data-draft], [data-mood], [data-mail-filter], [data-story-filter], [data-fav-filter], .tab, .seg, .radio-card, .chip, .prompt-chip';
+  function elderGate(e) {
+    if (state.mode !== 'elder') return false;
+    if (!$('#overlay').hidden) return false; // 弹窗内交给常规流程，避免卡住引导
+    const t = e.target;
+    if (!(t instanceof Element)) return false;
+    const el = t.closest(ELDER_GATE_SEL);
+    if (!el) return false;
+    if (el.closest('[data-mode]')) return false; // 版本选择卡片直接放行
+    if (el.id === 'readFab' || el.closest('[data-action="read-letter"],[data-action="read-story"]')) return false; // 朗读按钮：点一次就读，避免与播报冲突
+
+    // 第二次点同一个按钮：放行，让业务 handler 真正执行
+    if (armedEl === el) {
+      disarmElder();
+      return false;
+    }
+
+    // 第一次点：朗读名称并拦截
+    disarmElder();
+    const label = speakLabelOf(el) || '这个按钮';
+    armedEl = el;
+    const token = armedToken;
+    el.classList.add('elder-hint-active');
+    showElderTip('「' + label + '」— 再点一次进入', 3200);
+    ttsPlay([{ text: label + '，再点一次进入' }], {});
+    armedTimer = setTimeout(function () { if (token === armedToken) disarmElder(); }, 3200);
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    return true;
+  }
+  document.addEventListener('click', elderGate, true); // 捕获阶段，优先于业务事件委托
 
   /* ---------------- 渲染 ---------------- */
   function renderPage(name) {
@@ -954,6 +1064,10 @@
   document.addEventListener('click', function (e) {
     const t = e.target;
 
+    // 版本选择卡片（启动页 / 切换入口）
+    const modeCard = t.closest('[data-mode]');
+    if (modeCard) { chooseMode(modeCard.dataset.mode); return; }
+
     // 弹窗动作
     const ma = t.closest('[data-modal-act]');
     if (ma) {
@@ -1087,6 +1201,14 @@
       switch (a) {
         case 'privacy-note': showPrivacy(); break;
         case 'brand-info': navigate('about'); break;
+        case 'switch-mode':
+          ttsStop(true);
+          disarmElder();
+          clearStoredMode();
+          applyMode('');
+          state.stack = ['mode-select'];
+          doNavigate('mode-select', { tab: true });
+          break;
         case 'scan': startScan(); break;
         case 'scan-simulate': simulateScan(); break;
         case 'scan-help': showScanHelp(); break;
@@ -1508,11 +1630,15 @@
   renderDraftList();
   setVoiceUI();
   updateBadges();
-  // 初始进入：欢迎页写入历史，并预置一条哨兵，保证第一次侧滑也有页可退
-  state.stack = ['welcome'];
-  renderPage('welcome');
+  // 初始进入：先判断版本。未选择过 → 显示版本选择页；已选择 → 直接进入欢迎页
+  const savedMode = normalizeMode(readStoredMode());
+  const initialPage = savedMode ? 'welcome' : 'mode-select';
+  applyMode(savedMode);
+  state.stack = [initialPage];
+  renderPage(initialPage);
+  // 欢迎页/选择页写入历史，并预置一条哨兵，保证第一次侧滑也有页可退
   try {
-    history.replaceState({ _spPage: 'welcome' }, '', pageHash('welcome'));
-    history.pushState({ _spPage: 'welcome' }, '', pageHash('welcome'));
+    history.replaceState({ _spPage: initialPage }, '', pageHash(initialPage));
+    history.pushState({ _spPage: initialPage }, '', pageHash(initialPage));
   } catch (e) {}
 })();
