@@ -296,6 +296,7 @@
   let armedEl = null;
   let armedTimer = null;
   let armedToken = 0;
+  let elderRuleShown = false; // 本次会话是否已教过“再点一次进入”的规则
   function disarmElder() {
     if (armedEl) armedEl.classList.remove('elder-hint-active');
     armedEl = null;
@@ -332,8 +333,16 @@
     // 顶部提示只短暂显示（播报期间可见），播完自动淡出，不长期遮挡上方按键；
     // 按钮自身的高亮会一直保留到二次点击窗口结束，指引不丢失。
     const TIP_MS = 4200;
-    showElderTip('「' + label + '」— 请再点一次进入', TIP_MS);
-    ttsPlay([{ text: label + '，请再点一次进入' }], {});
+    if (!elderRuleShown) {
+      // 本次会话首次点击：提示一次规则，教会“再点一次进入”，之后不再重复
+      showElderTip('「' + label + '」— 再点一次进入', TIP_MS);
+      elderRuleShown = true;
+    } else {
+      // 之后只显示按钮名字，不再每次都提示那句话
+      showElderTip('「' + label + '」', TIP_MS);
+    }
+    // 语音始终只念按钮名字，不再念“请再点一次进入”
+    ttsPlay([{ text: label }], {});
     armedTimer = setTimeout(function () { if (token === armedToken) disarmElder(); }, ARM_MS);
     e.preventDefault();
     e.stopPropagation();
