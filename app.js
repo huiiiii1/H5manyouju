@@ -314,7 +314,7 @@
     const el = t.closest(ELDER_GATE_SEL);
     if (!el) return false;
     if (el.closest('[data-mode]')) return false; // 版本选择卡片直接放行
-    if (el.id === 'readFab' || el.closest('[data-action="read-letter"],[data-action="read-story"]')) return false; // 朗读按钮：点一次就读，避免与播报冲突
+    if (el.id === 'readFab' || el.closest('[data-action^="read-"]')) return false; // 朗读按钮：点一次就读，避免与播报冲突
 
     // 第二次点同一个按钮：放行，让业务 handler 真正执行
     if (armedEl === el) {
@@ -1307,20 +1307,26 @@
           ttsToggle(segs, { btn: actEl, status: $('#storyReadStatus'), highlight: true, label: '听这个故事' });
           break;
         }
-        case 'read-thread': {
-          // 详细信件内容：原信标题 + 原信正文 + 原信信息 + 回信正文 + 署名，逐段高亮
+        case 'read-thread-original': {
+          // 我写下的信：原信标题 + 原信正文 + 原信信息，逐段高亮
           const segs = [];
           const ot = $('#threadOriginalTitle').textContent.trim();
           if (ot) segs.push({ text: ot, el: null });
           $$('#threadOriginalBody p').forEach((el) => segs.push({ text: el.textContent.trim(), el: el }));
           const om = $('#threadOriginalMeta').textContent.trim();
           if (om) segs.push({ text: om, el: null });
+          ttsToggleForBtn(segs, { btn: actEl, status: $('#threadOriginalReadStatus'), highlight: true, label: '朗读我写下的信' });
+          break;
+        }
+        case 'read-thread-reply': {
+          // 回信：来源 + 回信正文 + 署名，逐段高亮
+          const segs = [];
           const src = $('#threadSource').textContent.trim();
           if (src) segs.push({ text: src, el: null });
           $$('#threadReplyBody p').forEach((el) => segs.push({ text: el.textContent.trim(), el: el }));
           const sign = $('#threadReplySign').textContent.trim();
           if (sign) segs.push({ text: sign, el: null });
-          ttsToggle(segs, { btn: actEl, status: $('#threadReadStatus'), highlight: true, label: '听详细内容' });
+          ttsToggleForBtn(segs, { btn: actEl, status: $('#threadReplyReadStatus'), highlight: true, label: '朗读回信' });
           break;
         }
         case 'view-thread': openThread(); break;
@@ -1681,6 +1687,12 @@
 
   function ttsToggle(segments, opts) {
     if (ttsPlaying) ttsStop();
+    else ttsPlay(segments, opts);
+  }
+
+  // 同一页面有多个朗读按钮时：点当前正在播放的按钮=停止；点另一个按钮=直接切换过去播放
+  function ttsToggleForBtn(segments, opts) {
+    if (ttsPlaying && ttsCtx && ttsCtx.btn === (opts && opts.btn)) ttsStop();
     else ttsPlay(segments, opts);
   }
 
