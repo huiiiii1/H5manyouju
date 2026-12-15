@@ -428,8 +428,27 @@ svg { display: block; }
   color: var(--clay-soft); font-size: 9px; line-height: 1.3; letter-spacing: 1px;
   display: grid; place-items: center; text-align: center; transform: rotate(-12deg); opacity: .75;
 }
-.letter-body p { font-size: 16px; line-height: 2; margin: 0 0 16px; color: var(--ink); }
+.letter-body p { font-size: 16px; line-height: 2; margin: 0 0 16px; color: var(--ink); transition: background .25s ease, color .25s ease, box-shadow .25s ease; border-radius: 6px; }
+.letter-body p.reading {
+  background: rgba(224, 178, 116, .24);
+  box-shadow: 0 0 0 6px rgba(224, 178, 116, .24);
+}
 .letter-sign { text-align: right; font-family: var(--serif); font-size: 14px; color: var(--muted); margin-top: 22px; }
+
+/* 正文朗读条 */
+.read-bar { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.read-play {
+  display: inline-flex; align-items: center; gap: 8px; flex: none;
+  padding: 11px 18px; border-radius: 999px; cursor: pointer;
+  background: var(--clay); color: #FFFDF8; font-size: 14px; font-weight: 600;
+  box-shadow: 0 5px 14px rgba(152, 89, 62, .26);
+  -webkit-tap-highlight-color: transparent; transition: transform .15s ease, background .2s ease;
+}
+.read-play .icon { width: 18px; height: 18px; }
+.read-play:active { transform: scale(.96); }
+.read-play.playing { background: var(--sage); animation: readPulse 1.3s ease-in-out infinite; }
+.read-status { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.read-status.on { color: var(--clay); }
 .audio-card {
   display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 14px 16px;
   background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
