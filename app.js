@@ -227,6 +227,8 @@
 
   /* ---------------- 渲染 ---------------- */
   function renderPage(name) {
+    // 切换页面时停止朗读，避免朗读上一页内容
+    if (typeof isReading !== 'undefined' && isReading && typeof stopReading === 'function') stopReading(true);
     state.current = name;
     $$('.page').forEach((p) => p.classList.toggle('active', p.dataset.page === name));
     $('#phone').classList.toggle('hide-tabbar', TAB_PAGES.indexOf(name) === -1);
@@ -1232,6 +1234,109 @@
   // 在线状态
   window.addEventListener('offline', () => toast('网络连接已断开，请检查网络'));
   window.addEventListener('online', () => toast('网络已恢复'));
+
+  /* ---------------- 无障碍：语音朗读（Web Speech API） ----------------
+     考虑到有用户不识字，点击悬浮按钮即可把当前页文字读出来。
+     完全依赖浏览器原生语音合成，无需联网、无需密钥。 */
+  let readQueue = [];
+  let readIdx = 0;
+  let isReading = false;
+  let readToken = 0; // 用于作废旧的朗读回调，避免切页后继续读
+
+  function collectReadText() {
+    const page = $('.page.active');
+    if (!page) return [];
+    const sel = 'h1,h2,h3,h4,h5,h6,p,li,button,.brand-cn,.brand-en,.topbar-title,.letter-title,.story-title,label,.chip,.radio-card strong,.feature-text h2,.feature-text p,.soft-note p,.about-step h3,.about-step p';
+    const out = [];
+    const seen = new Set();
+    $$(sel, page).forEach((el) => {
+      if (el.closest('svg,[aria-hidden="true"],.read-fab')) return;
+      if (el.closest('.avatar,[data-no-read]')) return;
+      const cs = window.getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      // 含更细朗读项的元素跳过，避免父与子重复朗读
+      if (el.querySelector(sel)) return;
+      let t = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+      t = t.replace(/[\u200b-\u200d\ufeff]/g, '');
+      if (!t || seen.has(t)) return;
+      seen.add(t);
+      out.push(t);
+    });
+    return out;
+  }
+
+  function pickVoice() {
+    try {
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find((v) => /zh[-_]?CN/i.test(v.lang))
+        || voices.find((v) => /^zh/i.test(v.lang))
+        || null;
+    } catch (e) { return null; }
+  }
+
+  function updateReadBtn(active) {
+    const btn = $('#readFab');
+    if (!btn) return;
+    btn.classList.toggle('reading', active);
+    btn.setAttribute('aria-label', active ? '停止朗读' : '朗读当前页面文字');
+    btn.title = active ? '停止朗读' : '朗读当前页面文字';
+  }
+
+  function stopReading(silent) {
+    readToken++;
+    isReading = false;
+    readQueue = [];
+    readIdx = 0;
+    updateReadBtn(false);
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    if (!silent) toast('已停止朗读');
+  }
+
+  function speakNext() {
+    if (!isReading) return;
+    if (readIdx >= readQueue.length) { stopReading(true); return; }
+    const token = readToken;
+    const text = readQueue[readIdx++];
+    if (!text) { setTimeout(speakNext, 0); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    u.rate = 0.92;
+    u.pitch = 1;
+    u.volume = 1;
+    const v = pickVoice();
+    if (v) u.voice = v;
+    u.onend = () => { if (token === readToken && isReading) setTimeout(speakNext, 120); };
+    u.onerror = () => { if (token === readToken && isReading) setTimeout(speakNext, 200); };
+    try { window.speechSynthesis.speak(u); }
+    catch (e) { stopReading(true); }
+  }
+
+  function startReading() {
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      toast('当前浏览器不支持语音朗读，请换用微信或系统浏览器');
+      return;
+    }
+    const lines = collectReadText();
+    if (!lines.length) { toast('本页暂时没有可朗读的文字'); return; }
+    readQueue = lines;
+    readIdx = 0;
+    isReading = true;
+    updateReadBtn(true);
+    toast('开始朗读，再点一下可停止');
+    // 必须在用户点击手势内同步触发首次 speak（iOS 限制）
+    speakNext();
+  }
+
+  function toggleRead() {
+    if (isReading) stopReading();
+    else startReading();
+  }
+
+  const readFab = $('#readFab');
+  if (readFab) readFab.addEventListener('click', toggleRead);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && isReading) stopReading(true);
+  });
 
   /* ---------------- 初始化 ---------------- */
   $$('.radio-card[data-share]').forEach((r) => r.classList.toggle('checked', r.dataset.share === 'private'));
