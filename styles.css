@@ -888,15 +888,16 @@ body.mode-youth .read-bar { display: none !important; }
   0%, 100% { box-shadow: 0 0 0 0 rgba(152,89,62,.45); }
   50% { box-shadow: 0 0 0 10px rgba(152,89,62,0); }
 }
-/* 老年版顶部语音提示条 */
+/* 老年版顶部语音提示条：半透明 + 自动淡出，不长期遮挡上方按键 */
 .elder-tip {
-  position: absolute; left: 10px; right: 10px; top: calc(var(--safe-top) + 10px); z-index: 60;
-  padding: 10px 14px; text-align: center; border-radius: 12px;
-  background: rgba(107,59,41,.96); color: #FFF8EE; font-size: 13px; font-weight: 600;
-  transform: translateY(-160%); transition: transform .25s ease, opacity .25s ease;
+  position: absolute; left: 10px; right: 10px; top: calc(var(--safe-top) + 6px); z-index: 60;
+  padding: 7px 14px; text-align: center; border-radius: 10px;
+  background: rgba(107,59,41,.72); color: #FFF8EE; font-size: 12.5px; font-weight: 600;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transform: translateY(-160%); transition: transform .3s ease, opacity .45s ease;
   pointer-events: none; box-shadow: var(--shadow-md); opacity: 0;
 }
-.elder-tip.show { transform: translateY(0); opacity: 1; }
+.elder-tip.show { transform: translateY(0); opacity: .92; }
 
 /* 减少动态效果偏好 */
 @media (prefers-reduced-motion: reduce) {
