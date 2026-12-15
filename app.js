@@ -305,7 +305,7 @@
   }
   // 只对“主要交互按钮”启用先读后点：进入下一页/打开详情/核心操作。
   // 返回、图标小按钮、筛选、单选、选项 chip 等次要控件点一次即生效，不再播报。
-  const ELDER_GATE_SEL = '[data-go], [data-nav], [data-story], [data-letter], [data-sentletter], [data-draft], .feature-card, .pick-card, .link-btn, .about-cta, .btn-primary, .btn-lg';
+  const ELDER_GATE_SEL = '[data-go], [data-nav], [data-story], [data-letter], [data-sentletter], [data-draft], .feature-card, .pick-card, .link-btn, .about-cta, .btn-primary, .btn-lg, [data-speak]';
   function elderGate(e) {
     if (state.mode !== 'elder') return false;
     if (!$('#overlay').hidden) return false; // 弹窗内交给常规流程，避免卡住引导
@@ -409,13 +409,25 @@
     }
   }
 
+  // 应用内返回：以内部页面栈为准确定性回退。
+  // 之前依赖 history.back()，但手机上 hash 历史会被“续命”写入很多重复记录，
+  // 导致点了返回却停在原地（看起来像“返回不了”）。这里直接用栈回退最可靠。
   function goBack() {
     if (EDITOR_PAGES.indexOf(state.current) !== -1 && isDirty()) {
       state.pendingNav = { name: '__back__', opts: {} };
       showDraftModal();
       return;
     }
-    try { history.back(); } catch (e) { forceBack(); }
+    if (state.stack.length > 1) {
+      state.stack.pop();
+      const target = state.stack[state.stack.length - 1];
+      renderPage(target);
+      // 同步 URL，但用 replaceState 不新增历史记录，避免历史栈越堆越乱
+      try { history.replaceState({ _spPage: target }, '', pageHash(target)); } catch (e) {}
+    } else if (state.current !== 'home') {
+      doNavigate('home', { tab: true });
+    }
+    // 已在首页：不退出，保持当前页
   }
 
   function applyPendingNav() {
@@ -1295,6 +1307,22 @@
           ttsToggle(segs, { btn: actEl, status: $('#storyReadStatus'), highlight: true, label: '听这个故事' });
           break;
         }
+        case 'read-thread': {
+          // 详细信件内容：原信标题 + 原信正文 + 原信信息 + 回信正文 + 署名，逐段高亮
+          const segs = [];
+          const ot = $('#threadOriginalTitle').textContent.trim();
+          if (ot) segs.push({ text: ot, el: null });
+          $$('#threadOriginalBody p').forEach((el) => segs.push({ text: el.textContent.trim(), el: el }));
+          const om = $('#threadOriginalMeta').textContent.trim();
+          if (om) segs.push({ text: om, el: null });
+          const src = $('#threadSource').textContent.trim();
+          if (src) segs.push({ text: src, el: null });
+          $$('#threadReplyBody p').forEach((el) => segs.push({ text: el.textContent.trim(), el: el }));
+          const sign = $('#threadReplySign').textContent.trim();
+          if (sign) segs.push({ text: sign, el: null });
+          ttsToggle(segs, { btn: actEl, status: $('#threadReadStatus'), highlight: true, label: '听详细内容' });
+          break;
+        }
         case 'view-thread': openThread(); break;
         case 'favorite-letter':
           if (!state.currentLetterId) break;
@@ -1374,17 +1402,31 @@
     renderStories();
   });
 
+  // 单选卡：点击 label 时浏览器会去聚焦里面隐藏的 radio 并把滚动容器顶上去
+  // （表现为“页面上跳，只剩三分之一”）。这里阻止默认的聚焦行为，用代码维护选中态。
+  $$('.radio-card input[type="radio"]').forEach((input) => { input.tabIndex = -1; });
+  $$('.radio-card').forEach((card) => {
+    const noFocus = (e) => e.preventDefault();
+    card.addEventListener('mousedown', noFocus);
+    card.addEventListener('touchstart', noFocus, { passive: false });
+  });
   // 分享方式单选卡
   $$('.radio-card[data-share]').forEach((card) => {
-    card.addEventListener('click', function () {
+    card.addEventListener('click', function (e) {
+      if (e.cancelable) e.preventDefault();
       state.share = this.dataset.share;
+      const input = this.querySelector('input[type="radio"]');
+      if (input) input.checked = true;
       $$('.radio-card[data-share]').forEach((r) => r.classList.toggle('checked', r === this));
     });
   });
   // 回信偏好单选卡
   $$('.radio-card[data-replypref]').forEach((card) => {
-    card.addEventListener('click', function () {
+    card.addEventListener('click', function (e) {
+      if (e.cancelable) e.preventDefault();
       state.replyPref = this.dataset.replypref;
+      const input = this.querySelector('input[type="radio"]');
+      if (input) input.checked = true;
       $$('.radio-card[data-replypref]').forEach((r) => r.classList.toggle('checked', r === this));
     });
   });
