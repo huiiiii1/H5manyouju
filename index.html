@@ -502,7 +502,7 @@
     </div>
     <div class="actionbar actionbar-duo">
       <button class="btn btn-primary" data-action="go-reply">写一封回信</button>
-      <button class="btn btn-outline" data-action="favorite-story">先收藏，继续阅读</button>
+      <button class="btn btn-outline" data-action="favorite-story" data-speak="先收藏，继续阅读">先收藏，继续阅读</button>
     </div>
   </section>
 
@@ -757,6 +757,12 @@
         <div class="letter-body" id="threadReplyBody"></div>
         <div class="letter-sign" id="threadReplySign"></div>
       </article>
+      <div class="read-bar">
+        <button class="read-play" data-action="read-thread" id="threadReadBtn">
+          <svg class="icon"><use href="#i-volume"/></svg><span class="read-play-label">听详细内容</span>
+        </button>
+        <span class="read-status" id="threadReadStatus" aria-live="polite"></span>
+      </div>
       <p class="privacy-footnote">这是你与回信之间的私密内容，仅你可见。</p>
     </div>
   </section>
