@@ -279,7 +279,8 @@
     elderTipTimer = setTimeout(function () { tip.classList.remove('show'); }, ms || 2600);
   }
 
-  // 取按钮的“可读名称”：优先 data-speak > aria-label > 标题/文字，去掉品牌名
+  // 取按钮的“可读名称”：优先 data-speak > aria-label > 标题/文字。
+  // 注意：要完整朗读按钮上显示的文字（含“走进慢邮局”里的“慢邮局”），不再删品牌字、不再截断。
   function speakLabelOf(el) {
     if (!el) return '';
     if (el.dataset.speak) return el.dataset.speak.trim();
@@ -287,8 +288,7 @@
     if (al) return al;
     const h = el.querySelector('h1,h2,h3,h4,.feature-title,.topbar-title,.topbar-h1,.read-play-label,.list-item > span');
     let t = h ? (h.textContent || '') : (el.innerText || el.textContent || '');
-    t = (t || '').replace(/慢邮局|SLOW\s*POST/gi, '').replace(/\s+/g, ' ').trim();
-    if (t.length > 16) t = t.slice(0, 16);
+    t = (t || '').replace(/\s+/g, ' ').trim();
     return t;
   }
 
@@ -325,9 +325,11 @@
     armedEl = el;
     const token = armedToken;
     el.classList.add('elder-hint-active');
-    showElderTip('「' + label + '」— 再点一次进入', 3200);
-    ttsPlay([{ text: label + '，再点一次进入' }], {});
-    armedTimer = setTimeout(function () { if (token === armedToken) disarmElder(); }, 3200);
+    // 给老年用户充足的反应时间：播报本身要好几秒，读完再点需要更长窗口。
+    const ARM_MS = 12000;
+    showElderTip('「' + label + '」— 请再点一次进入', ARM_MS);
+    ttsPlay([{ text: label + '，请再点一次进入' }], {});
+    armedTimer = setTimeout(function () { if (token === armedToken) disarmElder(); }, ARM_MS);
     e.preventDefault();
     e.stopPropagation();
     e.stopImmediatePropagation();
@@ -1599,8 +1601,26 @@
     }
     if (ttsCtx.status) ttsCtx.status.classList.add('on');
     ttsEngine = hasNativeTTS() ? 'native' : 'online';
-    if (ttsEngine === 'native') ttsNativeSpeak(token);
-    else ttsOnlinePlay(token);
+    if (ttsEngine === 'native') {
+      // 手机浏览器（iOS 微信 / 安卓 WebView）在 cancel() 后马上 speak() 会吞掉第一个字。
+      // 先在用户手势内同步播一条静音短句“唤醒”引擎并吃掉吞字，再读真正内容。
+      // 用静音句的结束事件驱动正文，并加超时兜底，防止个别 WebView 不触发 onend。
+      let kicked = false;
+      const kick = function () {
+        if (kicked) return; kicked = true;
+        if (token === ttsToken && ttsPlaying) ttsNativeSpeak(token);
+      };
+      try {
+        const warm = new SpeechSynthesisUtterance('\u3000');
+        warm.volume = 0; warm.rate = 10; warm.lang = 'zh-CN';
+        warm.onend = kick;
+        warm.onerror = kick;
+        window.speechSynthesis.speak(warm);
+        setTimeout(kick, 240); // onend 不触发时的兜底
+      } catch (e) { kick(); }
+    } else {
+      ttsOnlinePlay(token);
+    }
   }
 
   function ttsToggle(segments, opts) {
